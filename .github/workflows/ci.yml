@@ -79,7 +79,8 @@ jobs:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref_name == 'main')
     uses: Legal-Copy7045/project-standards/.github/workflows/privacy.yml@f2352c7a17dda60aad40288debfb425514bfb5f1 # v1.6.5
     with: {denylist: true}
-    secrets: inherit
+    secrets:
+      PRIVACY_DENYLIST: ${{ secrets.PRIVACY_DENYLIST }}
 
   secrets:
     needs: changes

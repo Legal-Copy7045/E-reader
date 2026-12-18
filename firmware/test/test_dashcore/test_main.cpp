@@ -234,6 +234,18 @@ void test_appliance_finished_then_off() {
     TEST_ASSERT_EQUAL(static_cast<int>(Level::Warning), static_cast<int>(v.appliances[0].level));
 }
 
+void test_snapshot_prunes_and_null_attribute_clears() {
+    StateStore st;
+    apply(st, R"({"a": {"sensor.a": {"s": "1", "a": {"unit_of_measurement": "W"}}, "sensor.b": {"s": "2"}}})");
+    apply(st, R"({"c": {"sensor.a": {"+": {"a": {"unit_of_measurement": null}}}}})");
+    TEST_ASSERT_EQUAL_STRING("", st.get("sensor.a")->attr("unit_of_measurement").c_str());
+    JsonDocument d;
+    deserializeJson(d, R"({"a": {"sensor.a": {"s": "3"}}})");
+    st.apply_event(d.as<JsonVariantConst>(), true);  // first event after a reconnect: sensor.b is gone
+    TEST_ASSERT_NOT_NULL(st.get("sensor.a"));
+    TEST_ASSERT_NULL(st.get("sensor.b"));
+}
+
 void test_missing_entities_show_dashes() {
     View v = build_view(load(), StateStore(), local_now());
     TEST_ASSERT_EQUAL_STRING("--", v.weather.temp.c_str());
@@ -336,6 +348,7 @@ int main(int, char**) {
     RUN_TEST(test_view_home);
     RUN_TEST(test_alerts_order_and_thresholds);
     RUN_TEST(test_appliance_finished_then_off);
+    RUN_TEST(test_snapshot_prunes_and_null_attribute_clears);
     RUN_TEST(test_missing_entities_show_dashes);
     RUN_TEST(test_fingerprints);
     RUN_TEST(test_decide_redraw);

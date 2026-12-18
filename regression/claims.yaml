@@ -28,6 +28,10 @@
   where: [docs/setup.md]
   code: ["firmware/src/ha.cpp", "firmware/src/updater.cpp"]
 - id: CLM-008
-  claim: The device reads only the entities named in its dashboard file, and a refused token is not retried until new settings are saved.
+  claim: The device reads only the entities named in its dashboard file, and a refused token is not retried until a new address or token is saved.
   where: [docs/setup.md]
   code: ["firmware/src/ha.cpp", "firmware/lib/dashcore/src/dashcore.cpp"]
+- id: CLM-009
+  claim: A saved Home Assistant token is sent only to the server it was entered for; saving a different address needs the token again.
+  where: [docs/setup.md]
+  code: ["firmware/src/portal.cpp", "firmware/src/ha.cpp"]

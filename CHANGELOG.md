@@ -20,3 +20,9 @@ Merging a version bump to `main` releases it.
 - Over-the-air updates from released firmware only, for the device's own panel, checked by MD5 over verified HTTPS.
 - Browser installer on GitHub Pages and attested release builds.
 - The project standard 1.6.5: CI, releases, regression suite, CodeQL and Dependabot.
+
+### Security
+- A saved Home Assistant token is sent only to the server it was entered for: a new address needs the token again.
+- The board connects to Home Assistant only once its dashboard file names entities (an empty list would ask for all).
+- The settings page's lockout ends after 5 minutes however long the board has been running; a refused token is not
+  tried again until a new address or token is saved; the PIN is made with the hardware entropy source on.

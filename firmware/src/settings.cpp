@@ -3,6 +3,7 @@
 #include <Preferences.h>
 #include <WiFi.h>
 #include <esp_mac.h>
+#include <bootloader_random.h>
 #include <esp_random.h>
 
 namespace settings {
@@ -10,9 +11,12 @@ namespace settings {
 static Settings g;
 static SemaphoreHandle_t mtx;
 
+// Runs before Wi-Fi starts, so the hardware entropy source is switched on for it.
 static String new_pin() {
     char buf[9];
+    bootloader_random_enable();
     for (int i = 0; i < 8; ++i) buf[i] = '0' + (esp_random() % 10);
+    bootloader_random_disable();
     buf[8] = 0;
     return buf;
 }

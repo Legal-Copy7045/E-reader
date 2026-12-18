@@ -103,7 +103,8 @@ struct ForecastDay {
 class StateStore {
 public:
     // A subscribe_entities event body ({"a": ...} additions, {"c": ...} changes, {"r": [...]} removals).
-    void apply_event(JsonVariantConst event);
+    // snapshot: the event is the first after (re)subscribing, so entities it doesn't name are dropped.
+    void apply_event(JsonVariantConst event, bool snapshot = false);
     // A weather.get_forecasts response ({"<entity>": {"forecast": [...]}}).
     void apply_forecast(const std::string& weather_entity, JsonVariantConst response);
     const EntityState* get(const std::string& id) const;

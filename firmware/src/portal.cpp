@@ -61,7 +61,9 @@ static void headers() {
 // The PIN on every request, with a lockout after repeated wrong ones.
 static bool allowed() {
     const uint32_t now = millis();
-    if (locked_until && static_cast<int32_t>(locked_until - now) > 0) {
+    // Cleared once over, so the signed difference can't turn positive again when millis() has moved 2^31 on.
+    if (locked_until && static_cast<int32_t>(locked_until - now) <= 0) locked_until = 0;
+    if (locked_until) {
         headers();
         server.send(429, "text/plain", "Too many wrong PINs. Try again in a few minutes.");
         return false;
@@ -137,10 +139,11 @@ static void h_root() {
     b += "<label for=url>Address</label><input id=url type=url name=url placeholder='http://homeassistant.local:8123' "
          "value='" + escape(s.ha_url) + "'>";
     b += "<label for=token>Long-lived access token</label><input id=token type=password name=token "
-         "autocomplete=off placeholder='" + String(s.ha_token.isEmpty() ? "not set" : "saved; leave empty to keep") +
+         "autocomplete=off placeholder='" + String(s.ha_token.isEmpty() ? "not set" : "saved; leave empty to keep (a new address needs it again)") +
          "'>";
     b += "<p class=note>Create one in Home Assistant under your profile, Security, Long-lived access tokens. "
-         "It is stored on this device only and is never shown again.</p>";
+         "It is stored on this device only and is never shown again. Use an https:// address where you can: "
+         "over http:// the token crosses your network unencrypted.</p>";
     b += "<label><input type=checkbox name=push value=1" + String(s.push_sensors ? " checked" : "") +
          "> Publish this board's temperature, humidity and battery to Home Assistant</label>";
     b += "<button>Save</button></form>";
@@ -177,6 +180,15 @@ static void h_root() {
     page(b);
 }
 
+// "https://host:port" of an address, lower-case; the path is ignored.
+static String origin(const String& url) {
+    const int start = url.indexOf("//");
+    const int end = start < 0 ? -1 : url.indexOf('/', start + 2);
+    String o = end < 0 ? url : url.substring(0, end);
+    o.toLowerCase();
+    return o;
+}
+
 static void h_ha() {
     if (!allowed() || !form_ok()) return;
     Settings s = settings::get();
@@ -191,6 +203,9 @@ static void h_ha() {
     String token = server.arg("token");
     token.trim();
     if (token.length() > 512) return message("Not saved", "That token is too long.", true);
+    // The saved token goes only to the server it was entered for: a different scheme, host or port needs it again.
+    if (token.isEmpty() && !s.ha_token.isEmpty() && origin(url) != origin(s.ha_url))
+        return message("Not saved", "A new address needs the token again, so it isn't sent to another server.", true);
     s.ha_url = url;
     if (!token.isEmpty()) s.ha_token = token;
     s.push_sensors = server.arg("push") == "1";

@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <iterator>
 #include <set>
 
 namespace dash {
@@ -437,14 +438,24 @@ void StateStore::merge_attrs(EntityState& st, JsonObjectConst attrs) {
     for (JsonPairConst kv : attrs) {
         if (!keep.count(kv.key().c_str())) continue;
         JsonVariantConst v = kv.value();
+        if (v.isNull()) {
+            st.attrs.erase(kv.key().c_str());
+            continue;
+        }
         if (v.is<const char*>()) st.attrs[kv.key().c_str()] = v.as<const char*>();
         else if (v.is<long>()) st.attrs[kv.key().c_str()] = std::to_string(v.as<long>());
         else if (v.is<double>()) st.attrs[kv.key().c_str()] = format_number(v.as<double>(), 2);
         else if (v.is<bool>()) st.attrs[kv.key().c_str()] = v.as<bool>() ? "true" : "false";
+        else st.attrs.erase(kv.key().c_str());
     }
 }
 
-void StateStore::apply_event(JsonVariantConst ev) {
+void StateStore::apply_event(JsonVariantConst ev, bool snapshot) {
+    if (snapshot) {
+        JsonObjectConst adds = ev["a"].as<JsonObjectConst>();
+        for (auto it = states_.begin(); it != states_.end();)
+            it = adds[it->first.c_str()].isNull() ? states_.erase(it) : std::next(it);
+    }
     for (JsonPairConst kv : ev["a"].as<JsonObjectConst>()) {
         EntityState st;
         JsonObjectConst o = kv.value().as<JsonObjectConst>();

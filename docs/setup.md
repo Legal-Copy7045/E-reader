@@ -23,10 +23,14 @@ Sign in as `admin` with the PIN.
 - **Address:** `http://homeassistant.local:8123`, `http://192.168.x.x:8123`, or your `https://` address. An `https://`
   address must have a certificate from a public authority (as Home Assistant Cloud and Let's Encrypt do): the board
   checks it against its built-in list and never accepts an unverified one. For a self-signed certificate use the
-  local `http://` address instead.
+  local `http://` address instead. Over `http://` the token and the settings page's PIN cross your home network
+  unencrypted, and a `.local` name is answered by whichever device on the network claims it, so prefer `https://`.
 - **Token:** in Home Assistant, your profile, **Security**, **Long-lived access tokens**, **Create token**. Paste it
-  once; the page never shows it again (leave the field empty to keep it). Home Assistant may block an address after
-  repeated failed sign-ins, so the board doesn't retry a refused token until you save a new one.
+  once; the page never shows it again (leave the field empty to keep it). A new address needs the token entered
+  again, so a saved token is only ever sent to the server it was entered for. Home Assistant may block an address
+  after repeated failed sign-ins, so the board doesn't retry a refused token until you save a new address or token.
+- The board connects only once its dashboard file names at least one entity, and asks Home Assistant for those
+  entities only.
 - **Publish this board's readings:** creates `sensor.<name>_temperature`, `_humidity` and `_battery` (the name is the
   device name in lower case, e.g. `sensor.kitchen_display_temperature`), updated every 5 minutes. Home Assistant keeps
   them until it restarts; the board recreates them within 5 minutes.

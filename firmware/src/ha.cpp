@@ -12,7 +12,7 @@ extern const uint8_t ca_bundle_end[] asm("_binary_x509_crt_bundle_end");
 
 namespace ha {
 
-enum class St { Off, Waiting, Connecting, Auth, Ready, Refused, BadUrl };
+enum class St { Off, NoEntities, Waiting, Connecting, Auth, Ready, Refused, BadUrl };
 
 static WebSocketsClient ws;
 static dash::StateStore states;
@@ -100,7 +100,8 @@ static void on_text(const uint8_t* data, size_t len) {
         // missed while offline (an appliance that finished) still shows. configure() clears it.
         send(d);
     } else if (!strcmp(type, "event") && doc["id"] == subscribe_id) {
-        states.apply_event(doc["event"]);
+        // The first event after (re)subscribing holds every entity that exists: drop the ones it doesn't.
+        states.apply_event(doc["event"], st != St::Ready);
         if (st != St::Ready) {
             st = St::Ready;
             last_error = "";
@@ -156,6 +157,12 @@ static void start() {
 
 void configure(const String& url, const String& tok, const std::vector<std::string>& entities,
                const std::string& weather_entity) {
+    // A refused token isn't tried again until a different address or token is saved.
+    if (st == St::Refused && url == base_url && tok == token) {
+        ids = entities;
+        weather = weather_entity;
+        return;
+    }
     if (started) ws.disconnect();
     started = false;
     states.clear();
@@ -172,12 +179,17 @@ void configure(const String& url, const String& tok, const std::vector<std::stri
         st = St::BadUrl;
         return;
     }
+    // An empty entity_ids list would ask Home Assistant for every entity in the home.
+    if (entities.empty()) {
+        st = St::NoEntities;
+        return;
+    }
     st = St::Waiting;
     resolve_at = 0;
 }
 
 void loop() {
-    if (st == St::Off || st == St::BadUrl || st == St::Refused) return;
+    if (st == St::Off || st == St::NoEntities || st == St::BadUrl || st == St::Refused) return;
     if (!WiFi.isConnected()) return;
     if (st == St::Waiting && !started) {
         if (millis() >= resolve_at) start();
@@ -192,11 +204,12 @@ bool connected() { return st == St::Ready; }
 String status() {
     switch (st) {
         case St::Off: return "Not set up";
+        case St::NoEntities: return "Waiting for a dashboard file that names entities";
         case St::BadUrl: return "Address should start with http:// or https://";
         case St::Refused: return "Token refused: save a new one in settings";
         case St::Waiting: return last_error.isEmpty() ? "Waiting for Wi-Fi" : last_error;
         case St::Connecting: return "Connecting to " + host;
-        case St::Auth: return "Signing in";
+        case St::Auth: return last_error.isEmpty() ? String("Signing in") : last_error;
         case St::Ready: return "Connected, " + String(states.size()) + " of " + String(ids.size()) + " entities";
     }
     return "";

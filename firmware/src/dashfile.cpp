@@ -44,12 +44,18 @@ bool save(const String& json, dash::Config& out, String& err) {
     }
     File f = LittleFS.open("/dashboard.tmp", "w");
     if (!f || f.print(json) != json.length()) {
+        if (f) f.close();
+        LittleFS.remove("/dashboard.tmp");
         err = "Couldn't write the file";
         return false;
     }
     f.close();
-    LittleFS.remove(kPath);
-    LittleFS.rename("/dashboard.tmp", kPath);
+    // LittleFS replaces the old file in one step, so a power cut leaves either the old file or the new one.
+    if (!LittleFS.rename("/dashboard.tmp", kPath) &&
+        !(LittleFS.remove(kPath) && LittleFS.rename("/dashboard.tmp", kPath))) {
+        err = "Couldn't save the file";
+        return false;
+    }
     out = std::move(c);
     return true;
 }
