@@ -6,8 +6,11 @@ Merging a version bump to `main` releases it.
 ## [0.1.1] - 2026-12-18
 
 ### Security
-- Wrong PINs on the settings page lock out only the device entering them, so another device on the network can no
-  longer keep the owner out.
+- Wrong PINs on the settings page lock out the device entering them; a device that has signed in since the board
+  started keeps its own tries, so someone else's guessing can't keep the owner out, and devices that haven't share 30
+  wrong PINs per 5 minutes, so switching addresses buys no extra guesses.
+- The installer page names the hotspot key; a failed dashboard save keeps the old file; an old Home Assistant error
+  no longer shows while signing in again.
 - The setup hotspot has its own random 12-character password (the "hotspot key" on the setup screen) instead of the
   8-digit PIN, which was short enough to crack from a captured handshake. Existing boards make one on first start.
 

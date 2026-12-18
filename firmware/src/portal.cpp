@@ -15,13 +15,7 @@ namespace portal {
 static WebServer server(80);
 static Hooks hooks;
 static String form_key;
-// Wrong PINs are counted per device on the network, so one device guessing can't lock the owner out.
-struct Client {
-    uint32_t ip = 0, window = 0, locked_until = 0, seen = 0;
-    int fails = 0;
-};
-static Client clients[8];
-static constexpr uint32_t kLockMs = 300000;
+static dash::PinGuard guard;  // the wrong-PIN lockout (rules in dashcore.h)
 
 struct Zone {
     const char* name;
@@ -64,35 +58,20 @@ static void headers() {
 }
 
 // The PIN on every request, with a lockout after repeated wrong ones.
-// The slot for this request's address: its own, else a free or idle one. nullptr when every slot is locked, so
-// a device with many addresses gets no more guesses than eight devices would.
-static Client* client_slot(uint32_t ip, uint32_t now) {
-    Client* spare = nullptr;
-    for (Client& c : clients) {
-        // Cleared once over, so the signed difference can't turn positive again when millis() has moved 2^31 on.
-        if (c.locked_until && static_cast<int32_t>(c.locked_until - now) <= 0) c.locked_until = 0;
-        if (c.ip == ip && c.ip) return &c;
-        if (!c.locked_until && (!spare || c.ip == 0 || now - c.seen > now - spare->seen)) spare = &c;
-    }
-    if (spare) *spare = Client{}, spare->ip = ip;
-    return spare;
-}
-
 static bool allowed() {
     const uint32_t now = millis();
-    Client* c = client_slot(static_cast<uint32_t>(server.client().remoteIP()), now);
-    if (!c || c->locked_until) {
+    const uint32_t ip = static_cast<uint32_t>(server.client().remoteIP());
+    if (!guard.may_try(ip, now)) {
         headers();
         server.send(429, "text/plain", "Too many wrong PINs. Try again in a few minutes.");
         return false;
     }
-    c->seen = now;
     const Settings s = settings::get();
-    if (server.authenticate("admin", s.pin.c_str())) return true;
-    if (server.hasHeader("Authorization")) {
-        if (now - c->window > kLockMs) c->window = now, c->fails = 0;
-        if (++c->fails >= 10) c->locked_until = (now + kLockMs) | 1, c->fails = 0;  // | 1: never 0 while locked
+    if (server.authenticate("admin", s.pin.c_str())) {
+        guard.result(ip, now, true);
+        return true;
     }
+    if (server.hasHeader("Authorization")) guard.result(ip, now, false);
     server.requestAuthentication(BASIC_AUTH, "E-Paper Dashboard (PIN on the device's setup screen)");
     return false;
 }

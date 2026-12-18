@@ -230,4 +230,30 @@ int compare_versions(const std::string& a, const std::string& b);  // <0, 0, >0;
 int battery_percent(int millivolts);                                // -1 when no battery is connected
 std::string slugify(const std::string& s);
 
+// The settings page's wrong-PIN lockout. Each network address gets 10 wrong PINs per 5 minutes, then is locked out
+// for 5 minutes. Addresses that have entered the right PIN since the board started are remembered and always get
+// their own tries, so someone else's guessing can't keep the owner out. All other addresses together get 30 wrong
+// PINs per 5 minutes, so switching addresses buys no extra guesses. Times are millis(); wrap-around is handled.
+class PinGuard {
+public:
+    // Before checking the PIN: false means refuse the request (429).
+    bool may_try(uint32_t ip, uint32_t now);
+    // After a request that carried a PIN: whether it was right.
+    void result(uint32_t ip, uint32_t now, bool ok);
+
+    static constexpr uint32_t kLockMs = 300000;
+    static constexpr int kPerAddress = 10, kAllOthers = 30;
+
+private:
+    struct Client {
+        uint32_t ip = 0, window = 0, locked_until = 0, seen = 0;
+        int fails = 0;
+    };
+    static bool locked(Client& c, uint32_t now);
+    Client* find(Client* list, int n, uint32_t ip);
+    Client trusted_[4];
+    Client others_[8];
+    Client all_others_;  // ip unused: the shared count for every address not in trusted_
+};
+
 }  // namespace dash

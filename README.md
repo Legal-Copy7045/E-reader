@@ -41,7 +41,8 @@ between refreshes (configurable) and draws in the background, so Home Assistant 
 ## Security and privacy
 
 - The Home Assistant token is stored on the device only, sent only to your Home Assistant, and never shown again.
-- The settings page needs the PIN from the device's screen and locks out a device that enters repeated wrong PINs;
+- The settings page needs the PIN from the device's screen and locks out devices that enter repeated wrong PINs,
+  while a device that has already signed in keeps its access;
   the setup hotspot has its own 12-character password, also shown on the screen.
 - Updates come only from this project's releases, for your panel, over verified HTTPS and checked by MD5; release
   builds carry GitHub build-provenance attestations.

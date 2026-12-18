@@ -246,6 +246,43 @@ void test_snapshot_prunes_and_null_attribute_clears() {
     TEST_ASSERT_NULL(st.get("sensor.b"));
 }
 
+void test_pin_guard_per_address_and_wrap() {
+    PinGuard g;
+    const uint32_t t0 = 0xFFFFFF00u;  // just before millis() wraps
+    for (int i = 0; i < 10; ++i) {
+        TEST_ASSERT_TRUE(g.may_try(101, t0 + i));
+        g.result(101, t0 + i, false);
+    }
+    TEST_ASSERT_FALSE(g.may_try(101, t0 + 20));               // locked
+    TEST_ASSERT_TRUE(g.may_try(102, t0 + 20));                // another device still gets in
+    TEST_ASSERT_TRUE(g.may_try(101, t0 + PinGuard::kLockMs + 20));  // over after 5 minutes, across the wrap
+    TEST_ASSERT_FALSE(g.may_try(0, t0));                      // an unreadable address gets nothing
+}
+
+void test_pin_guard_switching_addresses_buys_no_guesses() {
+    PinGuard g;
+    int accepted = 0;
+    uint32_t now = 1000;
+    for (int round = 0; round < 50; ++round)
+        for (uint32_t ip = 200; ip < 209; ++ip)
+            for (int i = 0; i < 9; ++i, now += 50)
+                if (g.may_try(ip, now)) ++accepted, g.result(ip, now, false);
+    // 50 rounds of 9 addresses x 9 guesses in about 200 s: at most the shared 30 per 5 minutes get through.
+    TEST_ASSERT_LESS_OR_EQUAL(PinGuard::kAllOthers, accepted);
+}
+
+void test_pin_guard_owner_keeps_access() {
+    PinGuard g;
+    uint32_t now = 1000;
+    TEST_ASSERT_TRUE(g.may_try(50, now));
+    g.result(50, now, true);  // the owner's phone signed in earlier
+    for (uint32_t ip = 300; ip < 340; ++ip)
+        for (int i = 0; i < 10; ++i, ++now)
+            if (g.may_try(ip, now)) g.result(ip, now, false);
+    TEST_ASSERT_FALSE(g.may_try(999, now));  // a new address waits while others are guessing
+    TEST_ASSERT_TRUE(g.may_try(50, now));    // the owner still gets in
+}
+
 void test_missing_entities_show_dashes() {
     View v = build_view(load(), StateStore(), local_now());
     TEST_ASSERT_EQUAL_STRING("--", v.weather.temp.c_str());
@@ -349,6 +386,9 @@ int main(int, char**) {
     RUN_TEST(test_alerts_order_and_thresholds);
     RUN_TEST(test_appliance_finished_then_off);
     RUN_TEST(test_snapshot_prunes_and_null_attribute_clears);
+    RUN_TEST(test_pin_guard_per_address_and_wrap);
+    RUN_TEST(test_pin_guard_switching_addresses_buys_no_guesses);
+    RUN_TEST(test_pin_guard_owner_keeps_access);
     RUN_TEST(test_missing_entities_show_dashes);
     RUN_TEST(test_fingerprints);
     RUN_TEST(test_decide_redraw);

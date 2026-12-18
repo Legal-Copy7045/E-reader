@@ -50,9 +50,10 @@ bool save(const String& json, dash::Config& out, String& err) {
         return false;
     }
     f.close();
-    // LittleFS replaces the old file in one step, so a power cut leaves either the old file or the new one.
-    if (!LittleFS.rename("/dashboard.tmp", kPath) &&
-        !(LittleFS.remove(kPath) && LittleFS.rename("/dashboard.tmp", kPath))) {
+    // LittleFS replaces the old file in one step, so a power cut leaves either the old file or the new one; if it
+    // fails, the old file stays.
+    if (!LittleFS.rename("/dashboard.tmp", kPath)) {
+        LittleFS.remove("/dashboard.tmp");
         err = "Couldn't save the file";
         return false;
     }
