@@ -1,5 +1,5 @@
 # The project standard this repository follows (github.com/Legal-Copy7045/project-standards).
-standard: 1.6.5
+standard: 1.7.1
 profile: public            # public | private (only CodeQL upload and nothing else differs)
 weekly_slot: "Sun 04:17"   # STANDARD.md 1.6 ("any new project" slot, staggered after watchgrapher)
 beyond:                    # more advanced than the baseline, kept on purpose
@@ -9,3 +9,4 @@ exceptions:
   - {rule: "2.3 firmware signing", reason: "ESP32 secure boot burns eFuses irreversibly on the owner's board; instead the device updates only over a certificate-checked HTTPS connection to the release site, checks the manifest's MD5, and release binaries carry build-provenance attestations"}
   - {rule: "3 walkthrough (ui: false)", reason: "the only web page is the settings page served by the board itself behind the PIN, which the browser walkthrough can't reach in CI; real-board checks are in regression/manual.yaml"}
   - {rule: "1.5 Dependabot covers every dependency", reason: "PlatformIO, the ESP32 platform and the firmware libraries have no Dependabot ecosystem; tracked in .github/upstreams.yaml for weekly maintenance"}
+  - {rule: "1.4 private-terms list required on main", reason: "the owner chose to release before adding PRIVACY_DENYLIST to this repository's privacy environment: privacy-denylist passes with a warning until it is added (denylist_optional), then checks it; the pattern checks run on every pull request and push either way"}

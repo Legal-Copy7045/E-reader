@@ -72,20 +72,20 @@ jobs:
   privacy:
     needs: changes
     if: github.event_name != 'push'
-    uses: Legal-Copy7045/project-standards/.github/workflows/privacy.yml@f2352c7a17dda60aad40288debfb425514bfb5f1 # v1.6.5
+    uses: Legal-Copy7045/project-standards/.github/workflows/privacy.yml@2e0a17c5d8cfb8788c58b3aac975456c4ec2aa0c # v1.7.1
 
   privacy-denylist:
     needs: changes
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref_name == 'main')
-    uses: Legal-Copy7045/project-standards/.github/workflows/privacy.yml@f2352c7a17dda60aad40288debfb425514bfb5f1 # v1.6.5
-    with: {denylist: true}
+    uses: Legal-Copy7045/project-standards/.github/workflows/privacy.yml@2e0a17c5d8cfb8788c58b3aac975456c4ec2aa0c # v1.7.1
+    with: {denylist: true, denylist_optional: true}   # passes with a warning until the list is added
     secrets:
       PRIVACY_DENYLIST: ${{ secrets.PRIVACY_DENYLIST }}
 
   secrets:
     needs: changes
     if: github.event_name != 'push'
-    uses: Legal-Copy7045/project-standards/.github/workflows/gitleaks.yml@f2352c7a17dda60aad40288debfb425514bfb5f1 # v1.6.5
+    uses: Legal-Copy7045/project-standards/.github/workflows/gitleaks.yml@2e0a17c5d8cfb8788c58b3aac975456c4ec2aa0c # v1.7.1
     with: {full-history: "${{ needs.changes.outputs.full == 'true' }}"}
 
   # Slow group: the dashboard logic's tests on the runner, every panel's build, every screen drawn for every panel,
@@ -185,7 +185,7 @@ jobs:
     if: needs.changes.outputs.release == 'true'
     permissions:
       contents: write
-    uses: Legal-Copy7045/project-standards/.github/workflows/release.yml@f2352c7a17dda60aad40288debfb425514bfb5f1 # v1.6.5
+    uses: Legal-Copy7045/project-standards/.github/workflows/release.yml@2e0a17c5d8cfb8788c58b3aac975456c4ec2aa0c # v1.7.1
     with:
       title: "E-Paper Dashboard"
       artifact: release-files
