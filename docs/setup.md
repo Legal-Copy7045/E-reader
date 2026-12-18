@@ -3,8 +3,8 @@
 ## 1. Wi-Fi
 
 The browser installer asks for your Wi-Fi right after flashing. Skipped it? With no saved network (or when the saved
-one can't be reached for a minute) the board opens a setup hotspot, `EPaper-xxxxxx`. Its password is the 8-digit
-PIN on the setup screen (hold **USER** for two seconds). Join it and open `http://192.168.4.1/`. The hotspot closes
+one can't be reached for a minute) the board opens a setup hotspot, `EPaper-xxxxxx`. Its password is the
+12-character **hotspot key** on the setup screen (hold **USER** for two seconds). Join it and open `http://192.168.4.1/`. The hotspot closes
 two minutes after the board joins your home network.
 
 ## 2. The settings page
@@ -12,7 +12,8 @@ two minutes after the board joins your home network.
 `http://<the board's address>/` (shown on the setup screen; `http://epaper-xxxxxx.local/` usually works too).
 Sign in as `admin` with the PIN.
 
-- Every request needs the PIN; after 10 wrong PINs in 5 minutes the page locks for 5 minutes.
+- Every request needs the PIN; after 10 wrong PINs in 5 minutes from one device, that device is locked out for 5
+  minutes (other devices, yours included, still get in).
 - Forms also carry a key that changes every time the board starts, so another web site can't submit them through
   your browser. If a form says it has expired, reload the page.
 - The page is plain HTTP on your home network: anyone who can watch that network's traffic could read the PIN.

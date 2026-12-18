@@ -85,7 +85,7 @@ static display::SetupInfo setup_info() {
     i.version = "v" FW_VERSION;
     i.panel = EPD_PANEL_NAME;
     i.wifi = net::connected() ? net::ssid() : String(net::has_saved_network() ? "Not connected" : "Not set up");
-    if (net::ap_on()) i.hotspot = net::ap_ssid() + " (password: the PIN)";
+    if (net::ap_on()) i.hotspot = net::ap_ssid(), i.hotspot_pass = s.ap_pass;
     if (net::connected()) i.address = "http://" + net::ip() + "/";
     else if (net::ap_on()) i.address = "http://" + net::ap_ip() + "/ (on the hotspot)";
     i.pin = s.pin;
@@ -96,7 +96,7 @@ static display::SetupInfo setup_info() {
 static void show_setup_if_changed() {
     display::SetupInfo i = setup_info();
     // The Home Assistant line changes often while connecting; redraw for it at most every 5 minutes.
-    const String key = i.wifi + i.hotspot + i.address + i.pin + i.name + (cfg_ok ? "" : cfg_error);
+    const String key = i.wifi + i.hotspot + i.hotspot_pass + i.address + i.pin + i.name + (cfg_ok ? "" : cfg_error);
     const bool changed = key != setup_shown;
     const bool stale_ha = now_s() - setup_drawn_at > 300;
     if ((changed || stale_ha || force) && !display::busy()) {
@@ -204,7 +204,7 @@ void setup() {
     load_dashboard();
     sensors::begin();
     display::begin();
-    net::begin(settings::hostname(), settings::get().pin);
+    net::begin(settings::hostname(), settings::get().ap_pass);
     improv::begin();
     portal::begin({apply_settings, on_dashboard_changed, on_refresh, status_rows});
     apply_settings();

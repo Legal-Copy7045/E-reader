@@ -3,6 +3,14 @@
 All notable changes, newest first ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/)).
 Merging a version bump to `main` releases it.
 
+## [0.1.1] - 2026-12-18
+
+### Security
+- Wrong PINs on the settings page lock out only the device entering them, so another device on the network can no
+  longer keep the owner out.
+- The setup hotspot has its own random 12-character password (the "hotspot key" on the setup screen) instead of the
+  8-digit PIN, which was short enough to crack from a captured handshake. Existing boards make one on first start.
+
 ## [0.1.0] - 2026-12-18
 
 ### Added

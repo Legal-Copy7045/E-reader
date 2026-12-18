@@ -12,7 +12,8 @@ struct Settings {
     bool push_sensors = true;           // publish the board's temperature, humidity and battery to HA
     bool auto_update = true;            // install released updates by itself
     uint8_t update_hour = 3;            // local hour for automatic updates
-    String pin;                         // 8 digits: settings page password and setup hotspot password
+    String pin;                         // 8 digits: the settings page password
+    String ap_pass;                     // 12 letters and digits: the setup hotspot's Wi-Fi password
 };
 
 namespace settings {

@@ -352,6 +352,7 @@ void setup(Adafruit_GFX& gfx, U8G2_FOR_ADAFRUIT_GFX& u, const Palette& p, const 
     row("Screen", s.panel);
     row("Wi-Fi", s.wifi);
     row("Hotspot", s.hotspot);
+    row("Hotspot key", s.hotspot_pass, true);
     row("Settings", s.address, true);
     row("PIN", s.pin, true);
     row("Home Asst.", s.ha);
