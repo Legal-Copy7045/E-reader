@@ -13,7 +13,9 @@ struct SetupInfo {
     String name, version, panel;
     String wifi;        // "Home network (192.168.1.20)" or "Not set up"
     String hotspot;     // "EPaper-a1b2c3" when the setup hotspot is on
+    String hotspot_pass;  // its Wi-Fi password, shown only while it is on
     String address;     // the settings page
+    String door;        // its one-time sign-in address while USER's door is open
     String pin;
     String ha;          // Home Assistant status line
 };

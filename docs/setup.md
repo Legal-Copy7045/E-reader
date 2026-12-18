@@ -3,8 +3,8 @@
 ## 1. Wi-Fi
 
 The browser installer asks for your Wi-Fi right after flashing. Skipped it? With no saved network (or when the saved
-one can't be reached for a minute) the board opens a setup hotspot, `EPaper-xxxxxx`. Its password is the 8-digit
-PIN on the setup screen (hold **USER** for two seconds). Join it and open `http://192.168.4.1/`. The hotspot closes
+one can't be reached for a minute) the board opens a setup hotspot, `EPaper-xxxxxx`. Its password is the
+12-character **hotspot key** on the setup screen (hold **USER** for two seconds). Join it and open `http://192.168.4.1/`. The hotspot closes
 two minutes after the board joins your home network.
 
 ## 2. The settings page
@@ -12,11 +12,16 @@ two minutes after the board joins your home network.
 `http://<the board's address>/` (shown on the setup screen; `http://epaper-xxxxxx.local/` usually works too).
 Sign in as `admin` with the PIN.
 
-- Every request needs the PIN; after 10 wrong PINs in 5 minutes the page locks for 5 minutes.
+- Every request needs the PIN. A browser that has entered the right PIN is remembered (a cookie, kept by the board
+  across restarts, up to 8 browsers) and is never held back by someone else's wrong guesses. Everyone else shares
+  30 wrong PINs, refilled at one every 10 seconds, however many network addresses they use. If someone is using
+  that up, a new browser gets "Too many wrong PINs": hold **USER** on the board and open the **New device** address
+  on the setup screen. For 3 minutes it takes 10 tries of its own that nobody without the screen can use up.
 - Forms also carry a key that changes every time the board starts, so another web site can't submit them through
   your browser. If a form says it has expired, reload the page.
 - The page is plain HTTP on your home network: anyone who can watch that network's traffic could read the PIN.
-  Keep the board on a network you trust.
+  Keep the board on a network you trust. The page answers one browser at a time, so someone on that network can
+  also keep it busy; the screen and Home Assistant keep working.
 
 ## 3. Home Assistant
 

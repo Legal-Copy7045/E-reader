@@ -246,6 +246,63 @@ void test_snapshot_prunes_and_null_attribute_clears() {
     TEST_ASSERT_NULL(st.get("sensor.b"));
 }
 
+using Who = PinGuard::Who;
+
+// Wrong PINs from anyone not remembered, over `seconds`, one try every `gap_ms`: how many were checked.
+static int attack(PinGuard& g, uint32_t& now, int seconds, uint32_t gap_ms) {
+    int checked = 0;
+    for (const uint32_t end = now + seconds * 1000u; now != end && now - (end - seconds * 1000u) < seconds * 1000u;
+         now += gap_ms)
+        if (g.may_try(Who::Other, now)) ++checked, g.result(Who::Other, now, false);
+    return checked;
+}
+
+void test_pin_guard_limits_guesses() {
+    PinGuard g;
+    uint32_t now = 1000;
+    // An hour of guessing every 50 ms, from any number of addresses: the burst plus one per 10 s.
+    const int checked = attack(g, now, 3600, 50);
+    TEST_ASSERT_LESS_OR_EQUAL(PinGuard::kBurst + 3600 / 10 + 1, checked);
+    // Fixed-window edges don't double it: 5 minutes from a full allowance allows at most 30 + 30.
+    PinGuard h;
+    uint32_t t = 5000;
+    TEST_ASSERT_LESS_OR_EQUAL(PinGuard::kBurst + 31, attack(h, t, 300, 10));
+}
+
+void test_pin_guard_remembered_and_door() {
+    PinGuard g;
+    uint32_t now = 0xFFFF0000u;  // millis() wraps during the test
+    attack(g, now, 600, 50);
+    while (g.may_try(Who::Other, now)) g.result(Who::Other, now, false);  // the attacker takes what's left
+    TEST_ASSERT_FALSE(g.may_try(Who::Other, now));     // a new device waits while the allowance is used up
+    TEST_ASSERT_TRUE(g.may_try(Who::Remembered, now));  // a remembered device always gets in
+    TEST_ASSERT_FALSE(g.may_try(Who::Door, now));       // no door until someone holds USER
+    g.open_door(now);                                   // someone holds USER at the board
+    // The attacker, without the code on the screen, can't spend the door's tries.
+    for (int i = 0; i < 100; ++i) {
+        TEST_ASSERT_FALSE(g.may_try(Who::Other, now));
+        g.result(Who::Other, now, false);
+    }
+    int door = 0;
+    for (int i = 0; i < 20; ++i)
+        if (g.may_try(Who::Door, now)) ++door, g.result(Who::Door, now, false);
+    TEST_ASSERT_EQUAL(PinGuard::kDoorTries, door);  // the door has its own 10 tries
+    TEST_ASSERT_FALSE(g.may_try(Who::Door, now));
+    g.open_door(now);                               // holding USER again shows a new code with 10 more
+    TEST_ASSERT_TRUE(g.may_try(Who::Door, now));
+    // The door closes after 3 minutes and stays closed, however long the board runs (tick() runs every loop).
+    for (uint32_t i = 0; i < 60u * 24 * 60; ++i) g.tick(now += 60000);  // 60 days, past 2^32 ms
+    TEST_ASSERT_FALSE(g.door_open(now));
+    PinGuard fresh;
+    fresh.open_door(now);
+    for (int i = 0; i < 4; ++i) fresh.tick(now += 60000);
+    TEST_ASSERT_FALSE(fresh.door_open(now));
+    TEST_ASSERT_TRUE(fresh.may_try(Who::Door, now));  // a closed door's code counts as anyone else
+    for (int i = 0; i < PinGuard::kBurst; ++i) fresh.result(Who::Door, now, false);
+    TEST_ASSERT_FALSE(fresh.may_try(Who::Door, now));
+    TEST_ASSERT_FALSE(fresh.may_try(Who::Other, now));
+}
+
 void test_missing_entities_show_dashes() {
     View v = build_view(load(), StateStore(), local_now());
     TEST_ASSERT_EQUAL_STRING("--", v.weather.temp.c_str());
@@ -349,6 +406,8 @@ int main(int, char**) {
     RUN_TEST(test_alerts_order_and_thresholds);
     RUN_TEST(test_appliance_finished_then_off);
     RUN_TEST(test_snapshot_prunes_and_null_attribute_clears);
+    RUN_TEST(test_pin_guard_limits_guesses);
+    RUN_TEST(test_pin_guard_remembered_and_door);
     RUN_TEST(test_missing_entities_show_dashes);
     RUN_TEST(test_fingerprints);
     RUN_TEST(test_decide_redraw);

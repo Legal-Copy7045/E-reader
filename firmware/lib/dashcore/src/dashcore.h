@@ -230,4 +230,34 @@ int compare_versions(const std::string& a, const std::string& b);  // <0, 0, >0;
 int battery_percent(int millivolts);                                // -1 when no battery is connected
 std::string slugify(const std::string& s);
 
+// The settings page's wrong-PIN limit. A device that has entered the right PIN is remembered (by a random cookie
+// the page sets, kept across restarts) and is never limited; it still needs the PIN on every request. Every other
+// request shares one allowance: 30 wrong PINs, refilled at one every 10 seconds, so no number of network addresses
+// buys extra guesses (at most 30 + 6 a minute, about 10^8 / 2 / 8640 = 16 years on average for an 8-digit PIN).
+// Holding USER (the setup screen) opens a door for 3 minutes: the screen shows an address with a fresh one-time door
+// code, and requests carrying that code get 10 tries of their own that nobody else can spend, so a new device can
+// always be signed in by someone at the board, even while someone else uses up the allowance. Times are millis():
+// only unsigned differences are used, and tick() runs every loop, so wrap-around can't revive a closed door.
+class PinGuard {
+public:
+    enum class Who { Remembered, Door, Other };  // Door: the request carries the door code shown on the screen
+    bool may_try(Who who, uint32_t now);              // false: refuse the request (429)
+    void result(Who who, uint32_t now, bool right);   // after a request that carried a PIN
+    void open_door(uint32_t now);                     // the setup screen is showing a new door code
+    bool door_open(uint32_t now);
+    void tick(uint32_t now);
+
+    static constexpr int kBurst = 30, kDoorTries = 10;
+    static constexpr uint32_t kRefillMs = 10000, kDoorMs = 180000;
+
+private:
+    void refill(uint32_t now);
+    bool started_ = false;
+    int tokens_ = kBurst;
+    uint32_t last_ = 0;
+    bool door_ = false;
+    uint32_t door_start_ = 0;
+    int door_tries_ = 0;
+};
+
 }  // namespace dash

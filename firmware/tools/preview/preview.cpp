@@ -119,8 +119,14 @@ int main(int argc, char** argv) {
         });
         shot("setup", [&](Canvas& c, U8G2_FOR_ADAFRUIT_GFX& u8) {
             screens::setup(c, u8, p.pal,
-                           {"Kitchen display", "v0.1.0", "4-colour (GDEY0420F51)", "Lakeview-Guest",
-                            "", "http://192.168.1.50/", "12345678", "Connected, 31 of 31 entities"});
+                           {"Kitchen display", "v0.1.0", "4-colour (GDEY0420F51)", "Not set up", "EPaper-a1b2c3",
+                            "K7PX9MRT4QWZ", "http://192.168.4.1/ (on the hotspot)", "", "12345678", "Not set up"});
+        });
+        shot("setup-door", [&](Canvas& c, U8G2_FOR_ADAFRUIT_GFX& u8) {
+            screens::setup(c, u8, p.pal,
+                           {"Kitchen display", "v0.1.1", "4-colour (GDEY0420F51)", "Lakeview Home (192.168.100.200)",
+                            "", "", "http://192.168.100.200/", "http://192.168.100.200/?door=Q4W8HJ2N", "12345678",
+                            "Connected"});
         });
     }
     return bad ? 1 : 0;

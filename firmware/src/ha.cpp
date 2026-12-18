@@ -90,6 +90,7 @@ static void on_text(const uint8_t* data, size_t len) {
         last_error = "Home Assistant refused the token";
         ws.disconnect();
     } else if (!strcmp(type, "auth_ok")) {
+        last_error = "";  // an error from before a reconnect doesn't describe this sign-in
         JsonDocument d;
         subscribe_id = next_id++;
         d["id"] = subscribe_id;

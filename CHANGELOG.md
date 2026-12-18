@@ -3,6 +3,19 @@
 All notable changes, newest first ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/)).
 Merging a version bump to `main` releases it.
 
+## [0.1.1] - 2026-12-18
+
+### Security
+- Wrong PINs on the settings page: a browser that has entered the right PIN is remembered (a cookie, kept across
+  restarts) and is never held back, so someone else's guessing can't keep the owner out. Everyone else shares 30
+  wrong PINs refilled at one every 10 seconds, so switching network addresses buys no extra guesses. Holding USER
+  shows a one-time sign-in address on the screen that lets a new browser in for 3 minutes, even while someone is
+  guessing.
+- The installer page names the hotspot key; a failed dashboard save keeps the old file; an old Home Assistant error
+  no longer shows while signing in again.
+- The setup hotspot has its own random 12-character password (the "hotspot key" on the setup screen) instead of the
+  8-digit PIN, which was short enough to crack from a captured handshake. Existing boards make one on first start.
+
 ## [0.1.0] - 2026-12-18
 
 ### Added

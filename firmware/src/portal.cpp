@@ -1,5 +1,6 @@
 #include "portal.h"
 
+#include <Preferences.h>
 #include <WebServer.h>
 #include <esp_random.h>
 
@@ -15,8 +16,84 @@ namespace portal {
 static WebServer server(80);
 static Hooks hooks;
 static String form_key;
-static uint32_t fail_window = 0, locked_until = 0;
-static int fails = 0;
+static dash::PinGuard guard;  // the wrong-PIN limit (rules in dashcore.h)
+
+// Devices that have entered the right PIN: random keys, sent back by their browsers as a cookie and kept in NVS so
+// they survive restarts. Up to 8, newest first.
+static String devices[8];
+
+static String random_hex(int bytes) {
+    String s;
+    char b[3];
+    for (int i = 0; i < bytes; ++i) snprintf(b, sizeof b, "%02x", static_cast<unsigned>(esp_random() & 0xff)), s += b;
+    return s;
+}
+
+static void load_devices() {
+    Preferences p;
+    p.begin("epd", true);
+    const String all = p.getString("devices", "");
+    p.end();
+    int from = 0;
+    for (String& d : devices) {
+        const int comma = all.indexOf(',', from);
+        d = all.substring(from, comma < 0 ? all.length() : comma);
+        if (d.length() != 32) d = "";
+        if (comma < 0) break;
+        from = comma + 1;
+    }
+}
+
+static void save_devices() {
+    String all;
+    for (const String& d : devices)
+        if (!d.isEmpty()) all += (all.isEmpty() ? "" : ",") + d;
+    Preferences p;
+    p.begin("epd", false);
+    p.putString("devices", all);
+    p.end();
+}
+
+// This request's device key from its cookie, if it is one the board gave out.
+static bool remembered() {
+    const String c = server.header("Cookie");
+    const int at = c.indexOf("epd_dev=");
+    if (at < 0) return false;
+    const String key = c.substring(at + 8, at + 8 + 32);
+    if (key.length() != 32) return false;
+    for (const String& d : devices) {
+        if (d.length() != 32) continue;
+        uint8_t diff = 0;  // compare every character, so timing doesn't reveal a partial match
+        for (int i = 0; i < 32; ++i) diff |= d[i] ^ key[i];
+        if (diff == 0) return true;
+    }
+    return false;
+}
+
+// The one-time door code on the setup screen while USER's door is open (see dash::PinGuard); empty otherwise.
+static String door;
+
+static bool same(const String& a, const String& b) {
+    if (a.length() != b.length() || a.isEmpty()) return false;
+    uint8_t diff = 0;  // every character, so timing doesn't reveal a partial match
+    for (size_t i = 0; i < a.length(); ++i) diff |= a[i] ^ b[i];
+    return diff == 0;
+}
+
+static dash::PinGuard::Who who(uint32_t now) {
+    using Who = dash::PinGuard::Who;
+    if (remembered()) return Who::Remembered;
+    if (guard.door_open(now) && same(server.arg("door"), door)) return Who::Door;
+    return Who::Other;
+}
+
+static void remember_device() {
+    const String key = random_hex(16);
+    for (int i = 7; i > 0; --i) devices[i] = devices[i - 1];
+    devices[0] = key;
+    save_devices();
+    server.sendHeader("Set-Cookie", "epd_dev=" + key + "; Max-Age=31536000; Path=/; HttpOnly; SameSite=Strict");
+}
 
 struct Zone {
     const char* name;
@@ -61,19 +138,18 @@ static void headers() {
 // The PIN on every request, with a lockout after repeated wrong ones.
 static bool allowed() {
     const uint32_t now = millis();
-    // Cleared once over, so the signed difference can't turn positive again when millis() has moved 2^31 on.
-    if (locked_until && static_cast<int32_t>(locked_until - now) <= 0) locked_until = 0;
-    if (locked_until) {
+    const dash::PinGuard::Who w = who(now);
+    if (!guard.may_try(w, now)) {
         headers();
         server.send(429, "text/plain", "Too many wrong PINs. Try again in a few minutes.");
         return false;
     }
     const Settings s = settings::get();
-    if (server.authenticate("admin", s.pin.c_str())) return true;
-    if (server.hasHeader("Authorization")) {
-        if (now - fail_window > 300000) fail_window = now, fails = 0;
-        if (++fails >= 10) locked_until = now + 300000, fails = 0;
+    if (server.authenticate("admin", s.pin.c_str())) {
+        if (w != dash::PinGuard::Who::Remembered) remember_device();
+        return true;
     }
+    if (server.hasHeader("Authorization")) guard.result(w, now, false);
     server.requestAuthentication(BASIC_AUTH, "E-Paper Dashboard (PIN on the device's setup screen)");
     return false;
 }
@@ -280,11 +356,10 @@ static void h_action() {
 
 void begin(const Hooks& h) {
     hooks = h;
-    char key[33];
-    for (int i = 0; i < 16; ++i) snprintf(key + i * 2, 3, "%02x", static_cast<unsigned>(esp_random() & 0xff));
-    form_key = key;
-    const char* keep[] = {"Authorization"};
-    server.collectHeaders(keep, 1);
+    form_key = random_hex(16);
+    load_devices();
+    const char* keep[] = {"Authorization", "Cookie"};
+    server.collectHeaders(keep, 2);
     server.on("/", HTTP_GET, h_root);
     server.on("/ha", HTTP_POST, h_ha);
     server.on("/dashboard", HTTP_POST, h_dashboard);
@@ -298,6 +373,18 @@ void begin(const Hooks& h) {
     server.begin();
 }
 
-void loop() { server.handleClient(); }
+void loop() {
+    if (!door.isEmpty() && !guard.door_open(millis())) door = "";
+    server.handleClient();
+}
+
+void open_door() {
+    static const char kChars[] = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";  // no 0/O, 1/I/L
+    door = "";
+    for (int i = 0; i < 8; ++i) door += kChars[esp_random() % (sizeof kChars - 1)];  // about 40 bits, 3 minutes
+    guard.open_door(millis());
+}
+
+String door_code() { return door; }
 
 }  // namespace portal

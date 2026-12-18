@@ -451,7 +451,7 @@ void StateStore::merge_attrs(EntityState& st, JsonObjectConst attrs) {
 }
 
 void StateStore::apply_event(JsonVariantConst ev, bool snapshot) {
-    if (snapshot) {
+    if (snapshot && ev["a"].is<JsonObjectConst>()) {
         JsonObjectConst adds = ev["a"].as<JsonObjectConst>();
         for (auto it = states_.begin(); it != states_.end();)
             it = adds[it->first.c_str()].isNull() ? states_.erase(it) : std::next(it);
@@ -757,6 +757,49 @@ Reason decide_redraw(const RedrawState& last, uint32_t now_s, const std::string&
     if (urgent != last.urgent && since >= min_gap_s) return Reason::Urgent;
     if (fp != last.fp && since >= interval_s) return Reason::Periodic;
     return Reason::None;
+}
+
+// ---- Settings page lockout ---------------------------------------------------------------------------------------
+
+void PinGuard::refill(uint32_t now) {
+    if (!started_) started_ = true, last_ = now;
+    const uint32_t add = (now - last_) / kRefillMs;  // unsigned: right across a millis() wrap
+    if (add == 0) return;
+    tokens_ = add >= static_cast<uint32_t>(kBurst - tokens_) ? kBurst : tokens_ + static_cast<int>(add);
+    last_ = tokens_ == kBurst ? now : last_ + add * kRefillMs;
+}
+
+void PinGuard::tick(uint32_t now) {
+    refill(now);
+    if (door_ && now - door_start_ >= kDoorMs) door_ = false;
+}
+
+void PinGuard::open_door(uint32_t now) {
+    door_tries_ = kDoorTries;  // a new code each time, so only the person at the board can refill it
+    door_ = true;
+    door_start_ = now;
+}
+
+bool PinGuard::door_open(uint32_t now) {
+    tick(now);
+    return door_;
+}
+
+bool PinGuard::may_try(Who who, uint32_t now) {
+    if (who == Who::Remembered) return true;
+    tick(now);
+    if (who == Who::Door && door_) return door_tries_ > 0;
+    return tokens_ > 0;
+}
+
+void PinGuard::result(Who who, uint32_t now, bool right) {
+    if (who == Who::Remembered || right) return;
+    tick(now);
+    if (who == Who::Door && door_) {
+        if (door_tries_ > 0) --door_tries_;
+    } else if (tokens_ > 0) {
+        --tokens_;
+    }
 }
 
 }  // namespace dash

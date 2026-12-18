@@ -21,6 +21,18 @@ static String new_pin() {
     return buf;
 }
 
+// The setup hotspot's password: 12 characters without look-alikes (0/O, 1/I/L), about 59 bits, so a captured
+// handshake can't be cracked offline the way an 8-digit number can.
+static String new_ap_pass() {
+    static const char kSet[] = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+    char buf[13];
+    bootloader_random_enable();
+    for (int i = 0; i < 12; ++i) buf[i] = kSet[esp_random() % (sizeof kSet - 1)];
+    bootloader_random_disable();
+    buf[12] = 0;
+    return buf;
+}
+
 void begin() {
     mtx = xSemaphoreCreateMutex();
     Preferences p;
@@ -36,6 +48,11 @@ void begin() {
     if (g.pin.length() != 8) {
         g.pin = new_pin();
         p.putString("pin", g.pin);
+    }
+    g.ap_pass = p.getString("ap_pass", "");
+    if (g.ap_pass.length() != 12) {
+        g.ap_pass = new_ap_pass();
+        p.putString("ap_pass", g.ap_pass);
     }
     p.end();
 }
