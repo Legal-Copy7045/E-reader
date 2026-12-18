@@ -19,7 +19,8 @@ Merging a version bump to `main` releases it.
 - The board's own temperature, humidity and battery published to Home Assistant.
 - Over-the-air updates from released firmware only, for the device's own panel, checked by MD5 over verified HTTPS.
 - Browser installer on GitHub Pages and attested release builds.
-- The project standard 1.6.5: CI, releases, regression suite, CodeQL and Dependabot.
+- The project standard 1.7.1: CI, releases, regression suite, CodeQL and Dependabot. The private-terms check on
+  `main` passes with a warning until the list is added to this repository (a recorded exception).
 - Licensed under GPL-3.0.
 
 ### Security
