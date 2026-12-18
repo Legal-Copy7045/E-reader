@@ -58,3 +58,7 @@ python3 tools/preview.py            # every screen as PNG images in firmware/.pi
 ```
 
 Board pins come from RockBase's own [NM-EPD-420 repository](https://github.com/RockBase-lab/NM-EPD-420).
+
+## Licence
+
+[GPL-3.0](LICENSE), the licence of the GxEPD2 display library the firmware is built with.

@@ -20,6 +20,7 @@ Merging a version bump to `main` releases it.
 - Over-the-air updates from released firmware only, for the device's own panel, checked by MD5 over verified HTTPS.
 - Browser installer on GitHub Pages and attested release builds.
 - The project standard 1.6.5: CI, releases, regression suite, CodeQL and Dependabot.
+- Licensed under GPL-3.0.
 
 ### Security
 - A saved Home Assistant token is sent only to the server it was entered for: a new address needs the token again.
