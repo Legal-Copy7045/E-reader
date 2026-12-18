@@ -1,5 +1,6 @@
 #include "portal.h"
 
+#include <Preferences.h>
 #include <WebServer.h>
 #include <esp_random.h>
 
@@ -15,7 +16,67 @@ namespace portal {
 static WebServer server(80);
 static Hooks hooks;
 static String form_key;
-static dash::PinGuard guard;  // the wrong-PIN lockout (rules in dashcore.h)
+static dash::PinGuard guard;  // the wrong-PIN limit (rules in dashcore.h)
+
+// Devices that have entered the right PIN: random keys, sent back by their browsers as a cookie and kept in NVS so
+// they survive restarts. Up to 8, newest first.
+static String devices[8];
+
+static String random_hex(int bytes) {
+    String s;
+    char b[3];
+    for (int i = 0; i < bytes; ++i) snprintf(b, sizeof b, "%02x", static_cast<unsigned>(esp_random() & 0xff)), s += b;
+    return s;
+}
+
+static void load_devices() {
+    Preferences p;
+    p.begin("epd", true);
+    const String all = p.getString("devices", "");
+    p.end();
+    int from = 0;
+    for (String& d : devices) {
+        const int comma = all.indexOf(',', from);
+        d = all.substring(from, comma < 0 ? all.length() : comma);
+        if (d.length() != 32) d = "";
+        if (comma < 0) break;
+        from = comma + 1;
+    }
+}
+
+static void save_devices() {
+    String all;
+    for (const String& d : devices)
+        if (!d.isEmpty()) all += (all.isEmpty() ? "" : ",") + d;
+    Preferences p;
+    p.begin("epd", false);
+    p.putString("devices", all);
+    p.end();
+}
+
+// This request's device key from its cookie, if it is one the board gave out.
+static bool remembered() {
+    const String c = server.header("Cookie");
+    const int at = c.indexOf("epd_dev=");
+    if (at < 0) return false;
+    const String key = c.substring(at + 8, at + 8 + 32);
+    if (key.length() != 32) return false;
+    for (const String& d : devices) {
+        if (d.length() != 32) continue;
+        uint8_t diff = 0;  // compare every character, so timing doesn't reveal a partial match
+        for (int i = 0; i < 32; ++i) diff |= d[i] ^ key[i];
+        if (diff == 0) return true;
+    }
+    return false;
+}
+
+static void remember_device() {
+    const String key = random_hex(16);
+    for (int i = 7; i > 0; --i) devices[i] = devices[i - 1];
+    devices[0] = key;
+    save_devices();
+    server.sendHeader("Set-Cookie", "epd_dev=" + key + "; Max-Age=31536000; Path=/; HttpOnly; SameSite=Strict");
+}
 
 struct Zone {
     const char* name;
@@ -60,18 +121,18 @@ static void headers() {
 // The PIN on every request, with a lockout after repeated wrong ones.
 static bool allowed() {
     const uint32_t now = millis();
-    const uint32_t ip = static_cast<uint32_t>(server.client().remoteIP());
-    if (!guard.may_try(ip, now)) {
+    const bool known = remembered();
+    if (!guard.may_try(known, now)) {
         headers();
         server.send(429, "text/plain", "Too many wrong PINs. Try again in a few minutes.");
         return false;
     }
     const Settings s = settings::get();
     if (server.authenticate("admin", s.pin.c_str())) {
-        guard.result(ip, now, true);
+        if (!known) remember_device();
         return true;
     }
-    if (server.hasHeader("Authorization")) guard.result(ip, now, false);
+    if (server.hasHeader("Authorization")) guard.result(known, now, false);
     server.requestAuthentication(BASIC_AUTH, "E-Paper Dashboard (PIN on the device's setup screen)");
     return false;
 }
@@ -278,11 +339,10 @@ static void h_action() {
 
 void begin(const Hooks& h) {
     hooks = h;
-    char key[33];
-    for (int i = 0; i < 16; ++i) snprintf(key + i * 2, 3, "%02x", static_cast<unsigned>(esp_random() & 0xff));
-    form_key = key;
-    const char* keep[] = {"Authorization"};
-    server.collectHeaders(keep, 1);
+    form_key = random_hex(16);
+    load_devices();
+    const char* keep[] = {"Authorization", "Cookie"};
+    server.collectHeaders(keep, 2);
     server.on("/", HTTP_GET, h_root);
     server.on("/ha", HTTP_POST, h_ha);
     server.on("/dashboard", HTTP_POST, h_dashboard);
@@ -296,6 +356,11 @@ void begin(const Hooks& h) {
     server.begin();
 }
 
-void loop() { server.handleClient(); }
+void loop() {
+    guard.tick(millis());
+    server.handleClient();
+}
+
+void open_door() { guard.open_door(millis()); }
 
 }  // namespace portal

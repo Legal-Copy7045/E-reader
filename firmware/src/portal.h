@@ -1,7 +1,7 @@
 // The settings page, served by the device on port 80 (home network and setup hotspot).
 //
-// Every request needs the 8-digit PIN from the device's setup screen (HTTP Basic auth, user "admin"); after 10
-// wrong PINs in 5 minutes the page locks for 5 minutes. Every change also needs the page's own per-start form key,
+// Every request needs the 8-digit PIN from the device's setup screen (HTTP Basic auth, user "admin"). Wrong PINs
+// are limited as dash::PinGuard describes; a device that entered the right PIN is remembered by a cookie. Every change also needs the page's own per-start form key,
 // so another web site can't submit forms through a browser that knows the PIN. The Home Assistant token can be
 // replaced but is never shown or sent back.
 #pragma once
@@ -19,6 +19,7 @@ struct Hooks {
 
 void begin(const Hooks& hooks);
 void loop();
+void open_door();  // the setup screen is showing: a new device may sign in for 3 minutes
 String escape(const String& s);
 
 }  // namespace portal

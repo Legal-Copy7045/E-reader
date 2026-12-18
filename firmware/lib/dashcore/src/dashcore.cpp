@@ -761,63 +761,36 @@ Reason decide_redraw(const RedrawState& last, uint32_t now_s, const std::string&
 
 // ---- Settings page lockout ---------------------------------------------------------------------------------------
 
-bool PinGuard::locked(Client& c, uint32_t now) {
-    // Cleared once over, so the signed difference can't turn positive again when millis() has moved 2^31 on.
-    if (c.locked_until && static_cast<int32_t>(c.locked_until - now) <= 0) c.locked_until = 0;
-    return c.locked_until != 0;
+void PinGuard::refill(uint32_t now) {
+    if (!started_) started_ = true, last_ = now;
+    const uint32_t add = (now - last_) / kRefillMs;  // unsigned: right across a millis() wrap
+    if (add == 0) return;
+    tokens_ = add >= static_cast<uint32_t>(kBurst - tokens_) ? kBurst : tokens_ + static_cast<int>(add);
+    last_ = tokens_ == kBurst ? now : last_ + add * kRefillMs;
 }
 
-PinGuard::Client* PinGuard::find(Client* list, int n, uint32_t ip) {
-    for (int i = 0; i < n; ++i)
-        if (list[i].ip == ip) return &list[i];
-    return nullptr;
+void PinGuard::tick(uint32_t now) {
+    refill(now);
+    if (door_ && now - door_start_ >= kDoorMs) door_ = false;
 }
 
-bool PinGuard::may_try(uint32_t ip, uint32_t now) {
-    if (ip == 0) return false;  // an address that can't be read gets no tries
-    if (Client* t = find(trusted_, 4, ip)) return !locked(*t, now);
-    if (locked(all_others_, now)) return false;
-    if (Client* c = find(others_, 8, ip)) return !locked(*c, now);
-    // A new address takes an empty slot, or one whose wrong PINs are over: never one still counting, so switching
-    // addresses can't reset a count.
-    Client* spare = nullptr;
-    for (Client& c : others_) {
-        const bool idle = c.ip == 0 || (!locked(c, now) && (c.fails == 0 || now - c.window > kLockMs));
-        if (idle && (!spare || c.ip == 0 || now - c.seen > now - spare->seen)) spare = &c;
-    }
-    if (!spare) return false;
-    *spare = Client{};
-    spare->ip = ip;
-    spare->seen = now;
-    return true;
+void PinGuard::open_door(uint32_t now) {
+    if (!door_) door_tries_ = kDoorTries;
+    door_ = true;
+    door_start_ = now;
 }
 
-void PinGuard::result(uint32_t ip, uint32_t now, bool ok) {
-    if (ip == 0) return;
-    Client* t = find(trusted_, 4, ip);
-    Client* c = t ? t : find(others_, 8, ip);
-    if (ok) {
-        if (!t) {
-            Client* slot = &trusted_[0];  // the one seen longest ago
-            for (Client& x : trusted_)
-                if (slot->ip != 0 && (x.ip == 0 || now - x.seen > now - slot->seen)) slot = &x;
-            *slot = Client{};
-            slot->ip = ip;
-            if (c) *c = Client{};
-            t = slot;
-        }
-        t->seen = now;
-        t->fails = 0;
-        return;
-    }
-    if (!c) return;
-    c->seen = now;
-    if (c->fails == 0 || now - c->window > kLockMs) c->window = now, c->fails = 0;
-    if (++c->fails >= kPerAddress) c->locked_until = (now + kLockMs) | 1, c->fails = 0;  // | 1: never 0 while locked
-    if (t) return;
-    Client& all = all_others_;
-    if (all.fails == 0 || now - all.window > kLockMs) all.window = now, all.fails = 0;
-    if (++all.fails >= kAllOthers) all.locked_until = (now + kLockMs) | 1, all.fails = 0;
+bool PinGuard::may_try(bool remembered, uint32_t now) {
+    if (remembered) return true;
+    tick(now);
+    return tokens_ > 0 || (door_ && door_tries_ > 0);
+}
+
+void PinGuard::result(bool remembered, uint32_t now, bool right) {
+    if (remembered || right) return;
+    tick(now);
+    if (tokens_ > 0) --tokens_;
+    else if (door_ && door_tries_ > 0) --door_tries_;
 }
 
 }  // namespace dash

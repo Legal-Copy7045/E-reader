@@ -230,30 +230,31 @@ int compare_versions(const std::string& a, const std::string& b);  // <0, 0, >0;
 int battery_percent(int millivolts);                                // -1 when no battery is connected
 std::string slugify(const std::string& s);
 
-// The settings page's wrong-PIN lockout. Each network address gets 10 wrong PINs per 5 minutes, then is locked out
-// for 5 minutes. Addresses that have entered the right PIN since the board started are remembered and always get
-// their own tries, so someone else's guessing can't keep the owner out. All other addresses together get 30 wrong
-// PINs per 5 minutes, so switching addresses buys no extra guesses. Times are millis(); wrap-around is handled.
+// The settings page's wrong-PIN limit. A device that has entered the right PIN is remembered (by a random cookie
+// the page sets, kept across restarts) and is never limited; it still needs the PIN on every request. Every other
+// request shares one allowance: 30 wrong PINs, refilled at one every 10 seconds, so no number of network addresses
+// buys extra guesses (at most 30 + 6 a minute, about 10^8 / 2 / 8640 = 16 years on average for an 8-digit PIN).
+// Holding USER (the setup screen) opens a door for 3 minutes with 10 tries of its own, so a new device can always
+// be signed in by someone at the board, even while someone else uses up the allowance. Times are millis(): only
+// unsigned differences are used, and tick() runs every loop, so wrap-around can't revive a closed door.
 class PinGuard {
 public:
-    // Before checking the PIN: false means refuse the request (429).
-    bool may_try(uint32_t ip, uint32_t now);
-    // After a request that carried a PIN: whether it was right.
-    void result(uint32_t ip, uint32_t now, bool ok);
+    bool may_try(bool remembered, uint32_t now);              // false: refuse the request (429)
+    void result(bool remembered, uint32_t now, bool right);   // after a request that carried a PIN
+    void open_door(uint32_t now);                             // the setup screen is showing
+    void tick(uint32_t now);
 
-    static constexpr uint32_t kLockMs = 300000;
-    static constexpr int kPerAddress = 10, kAllOthers = 30;
+    static constexpr int kBurst = 30, kDoorTries = 10;
+    static constexpr uint32_t kRefillMs = 10000, kDoorMs = 180000;
 
 private:
-    struct Client {
-        uint32_t ip = 0, window = 0, locked_until = 0, seen = 0;
-        int fails = 0;
-    };
-    static bool locked(Client& c, uint32_t now);
-    Client* find(Client* list, int n, uint32_t ip);
-    Client trusted_[4];
-    Client others_[8];
-    Client all_others_;  // ip unused: the shared count for every address not in trusted_
+    void refill(uint32_t now);
+    bool started_ = false;
+    int tokens_ = kBurst;
+    uint32_t last_ = 0;
+    bool door_ = false;
+    uint32_t door_start_ = 0;
+    int door_tries_ = 0;
 };
 
 }  // namespace dash

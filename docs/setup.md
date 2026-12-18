@@ -12,11 +12,11 @@ two minutes after the board joins your home network.
 `http://<the board's address>/` (shown on the setup screen; `http://epaper-xxxxxx.local/` usually works too).
 Sign in as `admin` with the PIN.
 
-- Every request needs the PIN. After 10 wrong PINs in 5 minutes, that device is locked out for 5 minutes. A device
-  that has signed in since the board last started always keeps its own tries, so someone else guessing can't lock
-  you out. All other devices share 30 wrong PINs per 5 minutes, so switching addresses buys no extra guesses; while
-  someone uses those up, a device new to the board waits a few minutes (sign in from it once beforehand, or restart
-  the board).
+- Every request needs the PIN. A browser that has entered the right PIN is remembered (a cookie, kept by the board
+  across restarts, up to 8 browsers) and is never held back by someone else's wrong guesses. Everyone else shares
+  30 wrong PINs, refilled at one every 10 seconds, however many network addresses they use. If someone is using
+  that up, a new browser gets "Too many wrong PINs": hold **USER** on the board, and for 3 minutes the page takes
+  10 more tries.
 - Forms also carry a key that changes every time the board starts, so another web site can't submit them through
   your browser. If a form says it has expired, reload the page.
 - The page is plain HTTP on your home network: anyone who can watch that network's traffic could read the PIN.

@@ -246,41 +246,49 @@ void test_snapshot_prunes_and_null_attribute_clears() {
     TEST_ASSERT_NULL(st.get("sensor.b"));
 }
 
-void test_pin_guard_per_address_and_wrap() {
-    PinGuard g;
-    const uint32_t t0 = 0xFFFFFF00u;  // just before millis() wraps
-    for (int i = 0; i < 10; ++i) {
-        TEST_ASSERT_TRUE(g.may_try(101, t0 + i));
-        g.result(101, t0 + i, false);
-    }
-    TEST_ASSERT_FALSE(g.may_try(101, t0 + 20));               // locked
-    TEST_ASSERT_TRUE(g.may_try(102, t0 + 20));                // another device still gets in
-    TEST_ASSERT_TRUE(g.may_try(101, t0 + PinGuard::kLockMs + 20));  // over after 5 minutes, across the wrap
-    TEST_ASSERT_FALSE(g.may_try(0, t0));                      // an unreadable address gets nothing
+// Wrong PINs from anyone not remembered, over `seconds`, one try every `gap_ms`: how many were checked.
+static int attack(PinGuard& g, uint32_t& now, int seconds, uint32_t gap_ms) {
+    int checked = 0;
+    for (const uint32_t end = now + seconds * 1000u; now != end && now - (end - seconds * 1000u) < seconds * 1000u;
+         now += gap_ms)
+        if (g.may_try(false, now)) ++checked, g.result(false, now, false);
+    return checked;
 }
 
-void test_pin_guard_switching_addresses_buys_no_guesses() {
+void test_pin_guard_limits_guesses() {
     PinGuard g;
-    int accepted = 0;
     uint32_t now = 1000;
-    for (int round = 0; round < 50; ++round)
-        for (uint32_t ip = 200; ip < 209; ++ip)
-            for (int i = 0; i < 9; ++i, now += 50)
-                if (g.may_try(ip, now)) ++accepted, g.result(ip, now, false);
-    // 50 rounds of 9 addresses x 9 guesses in about 200 s: at most the shared 30 per 5 minutes get through.
-    TEST_ASSERT_LESS_OR_EQUAL(PinGuard::kAllOthers, accepted);
+    // An hour of guessing every 50 ms, from any number of addresses: the burst plus one per 10 s.
+    const int checked = attack(g, now, 3600, 50);
+    TEST_ASSERT_LESS_OR_EQUAL(PinGuard::kBurst + 3600 / 10 + 1, checked);
+    // Fixed-window edges don't double it: 5 minutes from a full allowance allows at most 30 + 30.
+    PinGuard h;
+    uint32_t t = 5000;
+    TEST_ASSERT_LESS_OR_EQUAL(PinGuard::kBurst + 31, attack(h, t, 300, 10));
 }
 
-void test_pin_guard_owner_keeps_access() {
+void test_pin_guard_remembered_and_door() {
     PinGuard g;
-    uint32_t now = 1000;
-    TEST_ASSERT_TRUE(g.may_try(50, now));
-    g.result(50, now, true);  // the owner's phone signed in earlier
-    for (uint32_t ip = 300; ip < 340; ++ip)
-        for (int i = 0; i < 10; ++i, ++now)
-            if (g.may_try(ip, now)) g.result(ip, now, false);
-    TEST_ASSERT_FALSE(g.may_try(999, now));  // a new address waits while others are guessing
-    TEST_ASSERT_TRUE(g.may_try(50, now));    // the owner still gets in
+    uint32_t now = 0xFFFF0000u;  // millis() wraps during the test
+    attack(g, now, 600, 50);
+    while (g.may_try(false, now)) g.result(false, now, false);  // the attacker takes what's left
+    TEST_ASSERT_FALSE(g.may_try(false, now));  // a new device waits while the allowance is used up
+    TEST_ASSERT_TRUE(g.may_try(true, now));    // a remembered device always gets in
+    g.open_door(now);                          // someone holds USER at the board
+    int door = 0;
+    for (int i = 0; i < 20; ++i)
+        if (g.may_try(false, now)) ++door, g.result(false, now, false);
+    TEST_ASSERT_EQUAL(PinGuard::kDoorTries, door);  // the door has its own 10 tries
+    g.open_door(now);                               // reopening doesn't refill them
+    TEST_ASSERT_FALSE(g.may_try(false, now));
+    // The door closes after 3 minutes and stays closed, however long the board runs (tick() runs every loop).
+    for (uint32_t i = 0; i < 60u * 24 * 60; ++i) g.tick(now += 60000);  // 60 days, past 2^32 ms
+    PinGuard fresh;
+    fresh.open_door(now);
+    for (int i = 0; i < 4; ++i) fresh.tick(now += 60000);
+    TEST_ASSERT_TRUE(fresh.may_try(false, now));  // allowance full again
+    for (int i = 0; i < PinGuard::kBurst; ++i) fresh.result(false, now, false);
+    TEST_ASSERT_FALSE(fresh.may_try(false, now));  // door closed: nothing left
 }
 
 void test_missing_entities_show_dashes() {
@@ -386,9 +394,8 @@ int main(int, char**) {
     RUN_TEST(test_alerts_order_and_thresholds);
     RUN_TEST(test_appliance_finished_then_off);
     RUN_TEST(test_snapshot_prunes_and_null_attribute_clears);
-    RUN_TEST(test_pin_guard_per_address_and_wrap);
-    RUN_TEST(test_pin_guard_switching_addresses_buys_no_guesses);
-    RUN_TEST(test_pin_guard_owner_keeps_access);
+    RUN_TEST(test_pin_guard_limits_guesses);
+    RUN_TEST(test_pin_guard_remembered_and_door);
     RUN_TEST(test_missing_entities_show_dashes);
     RUN_TEST(test_fingerprints);
     RUN_TEST(test_decide_redraw);

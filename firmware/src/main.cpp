@@ -172,6 +172,7 @@ static void buttons() {
     const int u = poll(user_btn), k = poll(boot_btn);
     if (u == 2) {
         setup_until = millis() + 180000;
+        portal::open_door();
         setup_shown = "";
         force = true;
     } else if (u == 1) {

@@ -4,7 +4,7 @@
   where: [README.md, docs/setup.md]
   code: ["firmware/src/settings.cpp", "firmware/src/ha.cpp", "firmware/src/portal.cpp"]
 - id: CLM-002
-  claim: Every settings page request needs the 8-digit PIN shown on the device's screen; after 10 wrong PINs in 5 minutes a device is locked out for 5 minutes; all devices that haven't signed in since start share 30 wrong PINs per 5 minutes, and a device that has signed in keeps its own tries.
+  claim: Every settings page request needs the 8-digit PIN shown on the device's screen; browsers that haven't signed in share 30 wrong PINs refilled at one every 10 seconds, whatever addresses they use; a browser that has signed in is remembered and never held back; holding USER gives 10 more tries for 3 minutes.
   where: [README.md, docs/setup.md]
   code: ["firmware/src/portal.cpp", "firmware/src/settings.cpp"]
 - id: CLM-003
