@@ -1,0 +1,33 @@
+# Every security and privacy claim the project makes (standard section 3.4). code: globs of the files that keep it.
+- id: CLM-001
+  claim: The Home Assistant token is stored only on the device, is sent only to the Home Assistant address in its settings, and is never shown or returned by the settings page.
+  where: [README.md, docs/setup.md]
+  code: ["firmware/src/settings.cpp", "firmware/src/ha.cpp", "firmware/src/portal.cpp"]
+- id: CLM-002
+  claim: Every settings page request needs the 8-digit PIN shown on the device's screen; after 10 wrong PINs in 5 minutes the page locks for 5 minutes.
+  where: [README.md, docs/setup.md]
+  code: ["firmware/src/portal.cpp", "firmware/src/settings.cpp"]
+- id: CLM-003
+  claim: Changes on the settings page also need the page's own per-start form key, so another web site can't submit forms through a browser that knows the PIN.
+  where: [docs/setup.md]
+  code: ["firmware/src/portal.cpp"]
+- id: CLM-004
+  claim: The setup hotspot is WPA2-protected with the PIN and closes once the device is on the home network.
+  where: [docs/setup.md]
+  code: ["firmware/src/net.cpp"]
+- id: CLM-005
+  claim: The device installs only released firmware for its own panel, over a certificate-checked HTTPS connection, and only if the download matches the manifest's MD5.
+  where: [README.md, docs/setup.md, CHANGELOG.md]
+  code: ["firmware/src/updater.cpp", ".github/workflows/ci.yml", ".github/scripts/make_site.py"]
+- id: CLM-006
+  claim: The installer only offers released firmware, built and attested in CI, with ESP Web Tools vendored against a pinned hash.
+  where: [README.md, CHANGELOG.md]
+  code: [".github/workflows/ci.yml", ".github/scripts/make_site.py"]
+- id: CLM-007
+  claim: An https:// Home Assistant address is checked against the device's built-in certificate list; the device never accepts an unverified certificate.
+  where: [docs/setup.md]
+  code: ["firmware/src/ha.cpp", "firmware/src/updater.cpp"]
+- id: CLM-008
+  claim: The device reads only the entities named in its dashboard file, and a refused token is not retried until new settings are saved.
+  where: [docs/setup.md]
+  code: ["firmware/src/ha.cpp", "firmware/lib/dashcore/src/dashcore.cpp"]

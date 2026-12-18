@@ -1,0 +1,57 @@
+# The project's regression profile (project standard, STANDARD.md 3.1). The global /regression, /walkthrough and
+# /full-check skills read this file; nothing project-specific lives in the skills.
+name: E-Paper Dashboard
+type: firmware              # ESP32-S3 firmware for the RockBase NM-EPD-420, released to GitHub Pages
+ui: false                   # the only page is the device's own settings page; see exceptions in .github/standard.yaml
+report_tz: Europe/London
+version_file: VERSION
+changelog: CHANGELOG.md
+security_tools: "gitleaks (PR commits, weekly full history), CodeQL weekly (actions, python, c-cpp)"
+roles: []
+
+stages:                     # standard names; each runs from the repository root
+  ci:
+    prefix: CI
+    commands:
+      - {key: versions, run: "python3 .github/scripts/check_versions.py"}
+      - {key: compile, run: "python3 -m compileall -q .github/scripts regression firmware/tools"}
+      - {key: examples-json, run: "for f in examples/*.json; do python3 -m json.tool \"$f\" > /dev/null || exit 1; done"}
+      - {key: privacy, run: "BASE=origin/main HEAD=HEAD python3 .github/scripts/privacy_guard.py"}
+  unit:
+    prefix: UNIT
+    commands:
+      # The dashboard logic (lib/dashcore) on this computer; skipped where PlatformIO isn't installed.
+      - {key: dashcore, run: "command -v pio >/dev/null || exit 77; cd firmware && pio test -e native --junit-output-path {junit}", junit: true, skip_exit: 77, timeout: 900}
+  device:
+    prefix: DEV
+    commands:
+      # Every panel's build; skipped where PlatformIO isn't installed (CI's firmware job always builds them).
+      - {key: firmware-build, run: "command -v pio >/dev/null || exit 77; cd firmware && pio run -e epd420-4c -e epd420-3c -e epd420-bw", skip_exit: 77, timeout: 2400}
+      # Every screen drawn for every panel with the firmware's own layout code; fails if anything leaves the panel.
+      - {key: screens, run: "python3 firmware/tools/preview.py --out regression/out/screens", skip_exit: 77}
+  live:
+    prefix: LIVE
+    commands:
+      # Read-only: the published installer offers the newest release. Skipped when the site isn't reachable.
+      - {key: installer-version, run: "python3 regression/live.py", skip_exit: 77}
+  manual:
+    prefix: MAN
+
+# A release touching any of these (regexes over changed paths) needs a full check first (STANDARD.md 3.7): the code
+# that holds the Home Assistant token, the settings page and its PIN, Wi-Fi and the setup hotspot, over-the-air
+# updates, the installer, the partition table, CI and the privacy guard -- never layout, docs or tests.
+material_paths:
+  - '^\.github/workflows/'
+  - '^\.github/scripts/(privacy_guard|make_site)\.py$'
+  - '^firmware/src/(ha|portal|settings|net|improv|updater)\.(cpp|h)$'
+  - '^firmware/src/board\.h$'
+  - '^firmware/partitions'
+  - '^firmware/platformio\.ini$'
+  - '^firmware/tools/(factory_bin|version)\.py$'
+
+reviewers:                  # one or two lines each: where this project's risk lives
+  bugs: "Risky paths: the subscribe_entities state merge and view building (firmware/lib/dashcore), the drawing task's hand-over (firmware/src/display.cpp), the websocket client's reconnect and auth handling (firmware/src/ha.cpp), over-the-air updates (firmware/src/updater.cpp)."
+  claims: "Claims are in README.md, docs/setup.md and CHANGELOG.md; see claims.yaml."
+  exposure: "LAN surface: the device's settings page on port 80 (firmware/src/portal.cpp) and the setup hotspot (firmware/src/net.cpp); outbound: Home Assistant (token), GitHub Pages (updates), NTP; build and deployment: .github/workflows, make_site.py, the Pages installer."
+  desktop: ""
+  phone: ""

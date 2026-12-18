@@ -1,0 +1,63 @@
+{
+  "$comment": "Made-up entity IDs: replace each with one from your Home Assistant (Settings > Entities). Remove any part you don't want; at most 64 entities in all.",
+  "title": "Home",
+  "weather": "weather.home",
+  "temperature_unit": "C",
+  "board_sensor": "Kitchen",
+  "rooms": [
+    {"name": "Hall", "temperature": "sensor.hall_temperature", "humidity": "sensor.hall_humidity",
+     "co2": "sensor.hall_carbon_dioxide"},
+    {"name": "Landing", "temperature": "sensor.landing_temperature", "humidity": "sensor.landing_humidity",
+     "co2": "sensor.landing_carbon_dioxide"},
+    {"name": "Garage", "temperature": "sensor.garage_temperature", "humidity": "sensor.garage_humidity"}
+  ],
+  "appliances": [
+    {"name": "Washer", "running": "binary_sensor.washer_running", "finish": "sensor.washer_estimated_finish",
+     "progress": "sensor.washer_progress"},
+    {"name": "Dryer", "running": "binary_sensor.dryer_running", "finish": "sensor.dryer_estimated_finish",
+     "progress": "sensor.dryer_progress"},
+    {"name": "Dishwasher", "running": "binary_sensor.dishwasher_running",
+     "finish": "sensor.dishwasher_estimated_finish", "progress": "sensor.dishwasher_progress"}
+  ],
+  "car": {
+    "name": "Car",
+    "battery": "sensor.car_battery",
+    "range": "sensor.car_range",
+    "charging": "binary_sensor.car_charging",
+    "low_battery": 20,
+    "details": [
+      {"label": "Charge target", "entity": "sensor.car_charge_target", "decimals": 0},
+      {"label": "Odometer", "entity": "sensor.car_odometer", "decimals": 0},
+      {"label": "Charger today", "entity": "sensor.home_charger_energy_today", "decimals": 1}
+    ],
+    "notices": [
+      {"label": "Service due", "entity": "binary_sensor.car_service_due"},
+      {"label": "Tyre rotation due", "entity": "sensor.car_tyre_rotation_due_in", "below": 300}
+    ]
+  },
+  "energy": [
+    {"label": "Whole house", "entity": "sensor.house_energy_today", "decimals": 1},
+    {"label": "Heating", "entity": "sensor.heating_energy_today", "decimals": 1},
+    {"label": "Hot water", "entity": "sensor.hot_water_energy_today", "decimals": 1},
+    {"label": "Car charger", "entity": "sensor.home_charger_energy_today", "decimals": 1},
+    {"label": "Dryer", "entity": "sensor.dryer_energy_today", "decimals": 2}
+  ],
+  "alerts": [
+    {"label": "Smoke", "entity": "binary_sensor.smoke_detector_smoke"},
+    {"label": "Carbon monoxide", "entity": "binary_sensor.smoke_detector_co"},
+    {"label": "Leak under sink", "entity": "binary_sensor.sink_leak"},
+    {"label": "Sump leak", "entity": "binary_sensor.sump_leak"},
+    {"label": "Garage door open", "entity": "cover.garage_door", "when": ["open", "opening"]},
+    {"label": "Front door open", "entity": "binary_sensor.front_door"},
+    {"label": "Detergent low", "entity": "binary_sensor.washer_detergent_low", "level": "warning"},
+    {"label": "Freezer door open", "entity": "binary_sensor.freezer_door", "level": "warning"}
+  ],
+  "smoker": {
+    "name": "Smoker",
+    "pit": "sensor.smoker_pit_temperature",
+    "probes": [
+      {"label": "Brisket", "temp": "sensor.smoker_probe_1", "target": "sensor.smoker_probe_1_target"},
+      {"label": "Ribs", "temp": "sensor.smoker_probe_2", "target": "sensor.smoker_probe_2_target"}
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+# Weekly and on demand only (STANDARD.md 1.5). Switch off GitHub's CodeQL "default setup" (Settings -> Code security).
+name: CodeQL
+on:
+  schedule:
+    - cron: "17 6 * * 0"        # Sunday 06:17 UTC: two hours after this project's weekly CI slot
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  codeql:
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    uses: Legal-Copy7045/project-standards/.github/workflows/codeql.yml@f2352c7a17dda60aad40288debfb425514bfb5f1 # v1.6.5
+    with:
+      languages: '["actions", "python", "c-cpp"]'

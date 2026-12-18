@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes, newest first ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/)).
+Merging a version bump to `main` releases it.
+
+## [0.1.0] - 2026-12-18
+
+### Added
+- E-Paper Dashboard firmware for the RockBase NM-EPD-420 (ESP32-S3, 4.2" e-paper): a Home Assistant dashboard with
+  weather and forecast, rooms (temperature, humidity, CO2), appliances (running, finish time, progress, just
+  finished), the car (battery, range, charging, notices), energy, and a smoker page; a red and yellow alert bar for
+  doors, leaks, smoke and other conditions.
+- One build per panel: 4-colour (black, white, red, yellow), 3-colour (black, white, red) and black and white.
+- Live updates over Home Assistant's websocket API for just the dashboard's entities; urgent changes (alerts,
+  appliances starting or finishing) reach the screen within a minute, others at most every few minutes.
+- The dashboard file (`examples/dashboard.example.json`), checked before it is saved on the device.
+- Settings page on the device behind an 8-digit PIN shown on its screen, with a lockout after wrong PINs; setup
+  hotspot when there is no Wi-Fi; Wi-Fi from the browser installer (Improv).
+- The board's own temperature, humidity and battery published to Home Assistant.
+- Over-the-air updates from released firmware only, for the device's own panel, checked by MD5 over verified HTTPS.
+- Browser installer on GitHub Pages and attested release builds.
+- The project standard 1.6.5: CI, releases, regression suite, CodeQL and Dependabot.

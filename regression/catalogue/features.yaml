@@ -1,0 +1,25 @@
+# Feature -> the checks that cover it. match: regexes over "<stage>:<check key>".
+- feature: Dashboard file (checking, defaults, limits)
+  match: ['^unit:dashcore:.*test_config']
+- feature: Home Assistant state (subscribe_entities, forecast)
+  match: ['^unit:dashcore:.*test_(state|forecast)']
+  manual: [MAN-0002]
+- feature: What each page shows (weather, rooms, appliances, car, energy, alerts, smoker)
+  match: ['^unit:dashcore:.*test_(view|alerts|appliance|missing)', '^device:screens$']
+  manual: [MAN-0004]
+- feature: When the screen refreshes (urgent vs ordinary changes)
+  match: ['^unit:dashcore:.*test_(fingerprints|decide_redraw)']
+  manual: [MAN-0003]
+- feature: Helpers (times, versions, numbers, battery)
+  match: ['^unit:dashcore:.*test_(iso8601|versions|numbers)']
+- feature: Firmware builds for every panel
+  match: ['^device:firmware-build$']
+- feature: Installer and over-the-air updates
+  match: ['^live:installer-version$']
+  manual: [MAN-0001, MAN-0006]
+- feature: Board sensors published to Home Assistant
+  manual: [MAN-0005]
+- feature: Wi-Fi and the setup hotspot
+  manual: [MAN-0007]
+- feature: Versions, privacy and build hygiene
+  match: ['^ci:(versions|compile|examples-json|privacy)$']
