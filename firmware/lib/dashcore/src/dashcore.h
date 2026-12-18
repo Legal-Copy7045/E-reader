@@ -88,6 +88,7 @@ bool parse_config(const char* json, size_t len, Config& out, std::string& err);
 struct EntityState {
     std::string state;
     double last_changed = 0;                      // UNIX seconds
+    std::string previous_state;                   // state before the last change this device saw, "" if none
     std::map<std::string, std::string> attrs;     // scalar attributes only
     std::string attr(const char* k) const;
 };

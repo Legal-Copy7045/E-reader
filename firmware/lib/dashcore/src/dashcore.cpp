@@ -451,12 +451,20 @@ void StateStore::apply_event(JsonVariantConst ev) {
         st.state = o["s"] | "";
         st.last_changed = o["lc"] | 0.0;
         merge_attrs(st, o["a"].as<JsonObjectConst>());
+        // A resubscribe after a reconnect sends every entity again: keep what this device saw before.
+        auto old = states_.find(kv.key().c_str());
+        if (old != states_.end())
+            st.previous_state = old->second.state != st.state ? old->second.state : old->second.previous_state;
         states_[kv.key().c_str()] = std::move(st);
     }
     for (JsonPairConst kv : ev["c"].as<JsonObjectConst>()) {
         EntityState& st = states_[kv.key().c_str()];
         JsonObjectConst plus = kv.value()["+"].as<JsonObjectConst>();
-        if (!plus["s"].isNull()) st.state = plus["s"] | "";
+        if (!plus["s"].isNull()) {
+            std::string now_state = plus["s"] | "";
+            if (now_state != st.state) st.previous_state = st.state;
+            st.state = now_state;
+        }
         if (!plus["lc"].isNull()) st.last_changed = plus["lc"] | 0.0;
         merge_attrs(st, plus["a"].as<JsonObjectConst>());
         for (JsonVariantConst k : kv.value()["-"]["a"].as<JsonArrayConst>()) st.attrs.erase(k.as<const char*>());
@@ -592,7 +600,8 @@ View build_view(const Config& cfg, const StateStore& st, const Local& local) {
         v.rooms.push_back(row);
     }
 
-    // Appliances: running (with finish time and progress), just finished, or off.
+    // Appliances: running (with finish time and progress), just finished, or off. "Finished" needs a change from
+    // running seen by this device: a Home Assistant restart resets last_changed on every entity.
     for (const Appliance& a : cfg.appliances) {
         ApplianceRow row;
         row.name = a.name;
@@ -607,7 +616,9 @@ View build_view(const Config& cfg, const StateStore& st, const Local& local) {
             const EntityState* p = st.get(a.progress);
             double pct;
             if (p && is_number(p->state, &pct)) row.progress = std::max(0, std::min(100, static_cast<int>(pct + 0.5)));
-        } else if (run->last_changed > 0 && local.now > 0 &&
+        } else if (std::find(a.running_states.begin(), a.running_states.end(), run->previous_state) !=
+                       a.running_states.end() &&
+                   run->last_changed > 0 && local.now > 0 &&
                    local.now - static_cast<time_t>(run->last_changed) <
                        static_cast<time_t>(cfg.finished_hold_minutes) * 60 &&
                    local.now >= static_cast<time_t>(run->last_changed)) {

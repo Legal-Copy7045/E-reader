@@ -85,6 +85,7 @@
    "lc": 1796996400
   },
   "binary_sensor.dryer_running": {
+   "was": "on",
    "s": "off",
    "a": {},
    "lc": 1796998500

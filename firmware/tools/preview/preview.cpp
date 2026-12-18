@@ -1,5 +1,5 @@
 // Draws every screen into PPM images on a computer: preview <dashboard.json> <states.json> <out-dir>.
-// states.json: {"now": <unix seconds>, "tz": "<POSIX TZ>", "entities": {<subscribe_entities "a" format>},
+// states.json: {"now": <unix seconds>, "tz": "<POSIX TZ>", "entities": {<subscribe_entities "a" format, plus "was">},
 //               "forecast": {<weather.get_forecasts response>}, "board": {"c": 21.5, "rh": 44, "battery": 76}}
 #include <Adafruit_GFX.h>
 #include <U8g2_for_Adafruit_GFX.h>
@@ -66,6 +66,11 @@ int main(int argc, char** argv) {
     setenv("TZ", doc["tz"] | "UTC0", 1);
     tzset();
     dash::StateStore store;
+    // An entity with "was" is first seen in that state, so a change (an appliance just finished) shows.
+    JsonDocument before;
+    for (JsonPairConst kv : doc["entities"].as<JsonObjectConst>())
+        if (!kv.value()["was"].isNull()) before["a"][kv.key()]["s"] = kv.value()["was"];
+    if (!before["a"].isNull()) store.apply_event(before.as<JsonVariantConst>());
     JsonDocument ev;
     ev["a"] = doc["entities"];
     store.apply_event(ev.as<JsonVariantConst>());

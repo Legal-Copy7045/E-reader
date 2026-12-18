@@ -213,12 +213,25 @@ void test_appliance_finished_then_off() {
                   static_cast<long>(kNow - 600));
     apply(st, buf);
     View v = build_view(load(cfg), st, local_now());
+    // Stopped when first seen (a Home Assistant restart resets last_changed): not "Finished".
+    TEST_ASSERT_EQUAL_STRING("Off", v.appliances[0].status.c_str());
+    apply(st, R"({"c": {"sensor.dryer_state": {"+": {"s": "run"}}}})");
+    std::snprintf(buf, sizeof buf, R"({"c": {"sensor.dryer_state": {"+": {"s": "stop", "lc": %ld}}}})",
+                  static_cast<long>(kNow - 600));
+    apply(st, buf);
+    v = build_view(load(cfg), st, local_now());
     TEST_ASSERT_EQUAL(static_cast<int>(Level::Warning), static_cast<int>(v.appliances[0].level));
     TEST_ASSERT_EQUAL_STRING(("Finished " + format_hhmm(kNow - 600)).c_str(), v.appliances[0].status.c_str());
     Local later = local_now();
     later.now += 3600;
     v = build_view(load(cfg), st, later);
     TEST_ASSERT_EQUAL_STRING("Off", v.appliances[0].status.c_str());
+    // A resubscribe with the same state keeps what was seen.
+    std::snprintf(buf, sizeof buf, R"({"a": {"sensor.dryer_state": {"s": "stop", "lc": %ld}}})",
+                  static_cast<long>(kNow - 600));
+    apply(st, buf);
+    v = build_view(load(cfg), st, local_now());
+    TEST_ASSERT_EQUAL(static_cast<int>(Level::Warning), static_cast<int>(v.appliances[0].level));
 }
 
 void test_missing_entities_show_dashes() {

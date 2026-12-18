@@ -96,7 +96,8 @@ static void on_text(const uint8_t* data, size_t len) {
         d["type"] = "subscribe_entities";
         JsonArray a = d["entity_ids"].to<JsonArray>();
         for (const auto& id : ids) a.add(id);
-        states.clear();
+        // Not cleared on a reconnect: the store keeps each entity's state from before the drop, so a change
+        // missed while offline (an appliance that finished) still shows. configure() clears it.
         send(d);
     } else if (!strcmp(type, "event") && doc["id"] == subscribe_id) {
         states.apply_event(doc["event"]);
