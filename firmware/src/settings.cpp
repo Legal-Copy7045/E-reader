@@ -21,7 +21,7 @@ static String new_pin() {
     return buf;
 }
 
-// The setup hotspot's password: 12 characters without look-alikes (0/O, 1/I/L), about 61 bits, so a captured
+// The setup hotspot's password: 12 characters without look-alikes (0/O, 1/I/L), about 59 bits, so a captured
 // handshake can't be cracked offline the way an 8-digit number can.
 static String new_ap_pass() {
     static const char kSet[] = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
