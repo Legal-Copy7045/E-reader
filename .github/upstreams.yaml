@@ -1,0 +1,10 @@
+# Versions Dependabot doesn't track (STANDARD.md 5): the weekly maintenance session checks each for a newer release.
+# source: pypi:<name> | npm:<name> | github:<owner>/<repo> (release tags) | docker:<image>
+- {name: PlatformIO Core, current: "6.2.0", source: "pypi:platformio", where: ".github/workflows/ci.yml (PIO_VERSION)"}
+- {name: pioarduino espressif32 platform (Arduino-ESP32 3.3), current: "55.03.313", source: "github:pioarduino/platform-espressif32", where: "firmware/platformio.ini (platform)"}
+- {name: GxEPD2, current: "1.6.9", source: "github:ZinggJM/GxEPD2", where: "firmware/platformio.ini (lib_deps)"}
+- {name: U8g2_for_Adafruit_GFX, current: "1.8.0", source: "github:olikraus/U8g2_for_Adafruit_GFX", where: "firmware/platformio.ini (lib_deps)"}
+- {name: ArduinoJson, current: "7.4.3", source: "github:bblanchon/ArduinoJson", where: "firmware/platformio.ini (lib_deps, twice)"}
+- {name: arduinoWebSockets, current: "2.7.3", source: "github:Links2004/arduinoWebSockets", where: "firmware/platformio.ini (lib_deps)"}
+- {name: Adafruit AHTX0, current: "2.0.6", source: "github:adafruit/Adafruit_AHTX0", where: "firmware/platformio.ini (lib_deps)"}
+- {name: ESP Web Tools, current: "10.4.0", source: "npm:esp-web-tools", where: ".github/scripts/make_site.py (ESP_WEB_TOOLS_VERSION + integrity)"}

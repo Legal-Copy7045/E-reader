@@ -1,0 +1,303 @@
+{
+ "$comment": "Made-up readings for the screen preview (firmware/tools/preview.py).",
+ "now": 1797000000,
+ "tz": "GMT0BST,M3.5.0/1,M10.5.0",
+ "entities": {
+  "weather.home": {
+   "s": "partlycloudy",
+   "a": {
+    "temperature": 6.4,
+    "humidity": 81
+   },
+   "lc": 1796996400
+  },
+  "sensor.hall_temperature": {
+   "s": "20.6",
+   "a": {
+    "unit_of_measurement": "°C"
+   },
+   "lc": 1796996400
+  },
+  "sensor.hall_humidity": {
+   "s": "41",
+   "a": {
+    "unit_of_measurement": "%"
+   },
+   "lc": 1796996400
+  },
+  "sensor.hall_carbon_dioxide": {
+   "s": "621",
+   "a": {
+    "unit_of_measurement": "ppm"
+   },
+   "lc": 1796996400
+  },
+  "sensor.landing_temperature": {
+   "s": "19.8",
+   "a": {
+    "unit_of_measurement": "°C"
+   },
+   "lc": 1796996400
+  },
+  "sensor.landing_humidity": {
+   "s": "44",
+   "a": {
+    "unit_of_measurement": "%"
+   },
+   "lc": 1796996400
+  },
+  "sensor.landing_carbon_dioxide": {
+   "s": "1180",
+   "a": {
+    "unit_of_measurement": "ppm"
+   },
+   "lc": 1796996400
+  },
+  "sensor.garage_temperature": {
+   "s": "8.3",
+   "a": {
+    "unit_of_measurement": "°C"
+   },
+   "lc": 1796996400
+  },
+  "sensor.garage_humidity": {
+   "s": "62",
+   "a": {
+    "unit_of_measurement": "%"
+   },
+   "lc": 1796996400
+  },
+  "binary_sensor.washer_running": {
+   "s": "on",
+   "a": {},
+   "lc": 1796996400
+  },
+  "sensor.washer_estimated_finish": {
+   "s": "2026-12-11T15:25:00+00:00",
+   "a": {},
+   "lc": 1796996400
+  },
+  "sensor.washer_progress": {
+   "s": "62",
+   "a": {
+    "unit_of_measurement": "%"
+   },
+   "lc": 1796996400
+  },
+  "binary_sensor.dryer_running": {
+   "was": "on",
+   "s": "off",
+   "a": {},
+   "lc": 1796998500
+  },
+  "sensor.dryer_estimated_finish": {
+   "s": "unknown",
+   "a": {},
+   "lc": 1796996400
+  },
+  "sensor.dryer_progress": {
+   "s": "0",
+   "a": {
+    "unit_of_measurement": "%"
+   },
+   "lc": 1796996400
+  },
+  "binary_sensor.dishwasher_running": {
+   "s": "off",
+   "a": {},
+   "lc": 1796980000
+  },
+  "sensor.dishwasher_estimated_finish": {
+   "s": "unknown",
+   "a": {},
+   "lc": 1796996400
+  },
+  "sensor.dishwasher_progress": {
+   "s": "0",
+   "a": {
+    "unit_of_measurement": "%"
+   },
+   "lc": 1796996400
+  },
+  "sensor.car_battery": {
+   "s": "64",
+   "a": {
+    "unit_of_measurement": "%"
+   },
+   "lc": 1796996400
+  },
+  "sensor.car_range": {
+   "s": "182.4",
+   "a": {
+    "unit_of_measurement": "mi"
+   },
+   "lc": 1796996400
+  },
+  "binary_sensor.car_charging": {
+   "s": "on",
+   "a": {},
+   "lc": 1796996400
+  },
+  "sensor.car_charge_target": {
+   "s": "80",
+   "a": {
+    "unit_of_measurement": "%"
+   },
+   "lc": 1796996400
+  },
+  "sensor.car_odometer": {
+   "s": "12034.6",
+   "a": {
+    "unit_of_measurement": "mi"
+   },
+   "lc": 1796996400
+  },
+  "sensor.home_charger_energy_today": {
+   "s": "9.84",
+   "a": {
+    "unit_of_measurement": "kWh"
+   },
+   "lc": 1796996400
+  },
+  "binary_sensor.car_service_due": {
+   "s": "off",
+   "a": {},
+   "lc": 1796996400
+  },
+  "sensor.car_tyre_rotation_due_in": {
+   "s": "240",
+   "a": {
+    "unit_of_measurement": "mi"
+   },
+   "lc": 1796996400
+  },
+  "sensor.house_energy_today": {
+   "s": "23.47",
+   "a": {
+    "unit_of_measurement": "kWh"
+   },
+   "lc": 1796996400
+  },
+  "sensor.heating_energy_today": {
+   "s": "8.1",
+   "a": {
+    "unit_of_measurement": "kWh"
+   },
+   "lc": 1796996400
+  },
+  "sensor.hot_water_energy_today": {
+   "s": "3.32",
+   "a": {
+    "unit_of_measurement": "kWh"
+   },
+   "lc": 1796996400
+  },
+  "sensor.dryer_energy_today": {
+   "s": "2.41",
+   "a": {
+    "unit_of_measurement": "kWh"
+   },
+   "lc": 1796996400
+  },
+  "binary_sensor.smoke_detector_smoke": {
+   "s": "off",
+   "a": {},
+   "lc": 1796996400
+  },
+  "binary_sensor.smoke_detector_co": {
+   "s": "off",
+   "a": {},
+   "lc": 1796996400
+  },
+  "binary_sensor.sink_leak": {
+   "s": "off",
+   "a": {},
+   "lc": 1796996400
+  },
+  "binary_sensor.sump_leak": {
+   "s": "off",
+   "a": {},
+   "lc": 1796996400
+  },
+  "binary_sensor.front_door": {
+   "s": "off",
+   "a": {},
+   "lc": 1796996400
+  },
+  "binary_sensor.freezer_door": {
+   "s": "off",
+   "a": {},
+   "lc": 1796996400
+  },
+  "cover.garage_door": {
+   "s": "open",
+   "a": {},
+   "lc": 1796996400
+  },
+  "binary_sensor.washer_detergent_low": {
+   "s": "on",
+   "a": {},
+   "lc": 1796996400
+  },
+  "sensor.smoker_pit_temperature": {
+   "s": "251.2",
+   "a": {
+    "unit_of_measurement": "°F"
+   },
+   "lc": 1796996400
+  },
+  "sensor.smoker_probe_1": {
+   "s": "187",
+   "a": {
+    "unit_of_measurement": "°F"
+   },
+   "lc": 1796996400
+  },
+  "sensor.smoker_probe_1_target": {
+   "s": "203",
+   "a": {
+    "unit_of_measurement": "°F"
+   },
+   "lc": 1796996400
+  },
+  "sensor.smoker_probe_2": {
+   "s": "196",
+   "a": {
+    "unit_of_measurement": "°F"
+   },
+   "lc": 1796996400
+  },
+  "sensor.smoker_probe_2_target": {
+   "s": "195",
+   "a": {
+    "unit_of_measurement": "°F"
+   },
+   "lc": 1796996400
+  }
+ },
+ "forecast": {
+  "weather.home": {
+   "forecast": [
+    {
+     "datetime": "2026-12-11T12:00:00+00:00",
+     "condition": "rainy",
+     "temperature": 8.2,
+     "templow": 2.9,
+     "precipitation_probability": 60
+    },
+    {
+     "datetime": "2026-12-12T12:00:00+00:00",
+     "condition": "sunny",
+     "temperature": 6.0,
+     "templow": -1.4,
+     "precipitation_probability": 5
+    }
+   ]
+  }
+ },
+ "board": {
+  "c": 21.4,
+  "rh": 43,
+  "battery": 76
+ }
+}

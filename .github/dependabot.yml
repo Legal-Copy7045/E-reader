@@ -1,0 +1,11 @@
+# Weekly on Sunday, one grouped PR for minor and patch updates (it merges itself when ci-result passes); each major
+# update on its own PR for the weekly maintenance session to judge. PlatformIO libraries and the ESP32 platform have
+# no Dependabot ecosystem: they are in .github/upstreams.yaml.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly, day: sunday, time: "00:30"}
+    open-pull-requests-limit: 3
+    groups:
+      actions: {patterns: ["*"], update-types: [minor, patch]}

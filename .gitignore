@@ -1,0 +1,11 @@
+# PlatformIO build output, downloaded libraries and the screen preview
+firmware/.pio/
+.pio/
+# Python
+__pycache__/
+*.pyc
+.venv/
+# Regression run output
+regression/out/
+# Installer site built locally
+_site/

@@ -1,0 +1,22 @@
+# What only a person with the board can check. Record results: python3 regression/run.py manual <key> pass|fail --note "..."
+- key: install from the web installer
+  area: install
+  steps: [Open the installer page in Chrome or Edge, Connect the board by USB-C, Install the build for the panel, Enter Wi-Fi when asked, Hold USER and check the setup screen shows the address and PIN]
+- key: settings page and Home Assistant
+  area: setup
+  steps: [Open the settings page and enter the PIN, Save the Home Assistant address and a token, Paste a dashboard file, Check the status line says Connected and the screen shows the dashboard]
+- key: live alert reaches the screen
+  area: alerts
+  steps: [Open a door or trip a test sensor named in alerts, Check the alert bar turns red within about a minute (colour panels refresh in 10-30 s), Close it and check the bar returns to All clear]
+- key: pages and buttons
+  area: buttons
+  steps: [Press USER and check each page appears in turn, Hold USER for two seconds and check the setup screen, Press BOOT and check the screen refreshes]
+- key: board sensors published
+  area: sensors
+  steps: [With publishing on, wait five minutes, Check sensor.<name>_temperature and _humidity appear in Home Assistant with sensible values]
+- key: over-the-air update
+  area: update
+  steps: [After a release, press Check for updates on the settings page, Install, Check the new version shows on the setup screen after the restart]
+- key: setup hotspot when Wi-Fi is gone
+  area: wifi
+  steps: [Switch the home network off or move out of range, Wait a minute, Check the EPaper hotspot appears and accepts the PIN, Restore the network and check the hotspot closes]

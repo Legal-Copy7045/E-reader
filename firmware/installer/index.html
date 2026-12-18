@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-Paper Dashboard Installer</title>
+  <meta name="description" content="Install the E-Paper Dashboard firmware on a RockBase NM-EPD-420 from your browser.">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <!-- ESP Web Tools, served from this site: make_site.py downloads the pinned
+       release from npm and checks it against a fixed hash before publishing. -->
+  <script type="module" src="esp-web-tools/install-button.js"></script>
+  <style>
+    :root {
+      --bg: #f4f5f7; --card: #ffffff; --text: #17191d; --muted: #5d6470;
+      --accent: #1f6feb; --accent-text: #ffffff; --border: #dfe2e7; --chip: #e8eefb;
+      --warn-bg: #fff6e0; --warn-border: #f0d48a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #101215; --card: #1a1d22; --text: #e8eaed; --muted: #9aa1ab;
+        --accent: #4c8dff; --accent-text: #0b0d10; --border: #2b3038; --chip: #1d2738;
+        --warn-bg: #2b2414; --warn-border: #6b5520;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body::before { content: ""; display: block; height: 5px; background: linear-gradient(90deg, #1f6feb, #2f9e44, #e8590c); }
+    main { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; display: grid; gap: 22px; }
+    header { display: flex; gap: 16px; align-items: center; }
+    header img { width: clamp(52px, 8vw, 68px); height: auto; flex: none; }
+    h1 { font-size: clamp(32px, 6vw, 46px); line-height: 1.05; margin: 0; letter-spacing: -.5px; }
+    .version { color: var(--muted); margin: 4px 0 0; }
+    .lede { margin: 0; max-width: 68ch; }
+    .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; min-width: 0; }
+    .card h2 { font-size: 22px; margin: 0 0 6px; }
+    .card h3 { font-size: 19px; margin: 0 0 8px; }
+    .tag { display: inline-block; font-size: .78rem; font-weight: 600; background: var(--chip); border-radius: 999px; padding: 2px 10px; margin-bottom: 10px; }
+    .product p { margin: 0 0 12px; }
+    ol, ul { padding-left: 1.2rem; margin: 6px 0 0; display: grid; gap: 6px; }
+    .warn { display: block; background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 10px; padding: 10px 14px; margin-top: 10px; }
+    esp-web-install-button:not(:defined) [slot="unsupported"],
+    esp-web-install-button:not(:defined) [slot="not-allowed"] { display: none; }
+    esp-web-install-button button, .btn {
+      display: inline-block; background: var(--accent); color: var(--accent-text); border: 0;
+      border-radius: 10px; padding: 11px 20px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .muted { color: var(--muted); font-size: .92rem; }
+    code { background: var(--chip); padding: 1px 6px; border-radius: 5px; font-size: .9em; }
+    a { color: var(--accent); }
+    table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+    td, th { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.svg" alt="">
+    <div>
+      <h1>E-Paper Dashboard</h1>
+      <p class="version">Home Assistant on e-paper &middot; version {{VERSION}} &middot; RockBase NM-EPD-420</p>
+    </div>
+  </header>
+  <p class="lede">Turns the RockBase NM-EPD-420 (ESP32-S3, 4.2&Prime; e-paper) into a Home Assistant dashboard: weather, rooms, appliances, the car, energy and a smoker page, with a red and yellow alert bar for doors, leaks and smoke. It follows your entities live and refreshes the screen only when something changes.</p>
+
+  <p>Pick the build for <strong>your screen</strong>. The label on the box or the listing says which one you have.</p>
+  <div class="products">
+    <section class="card product">
+      <span class="tag">NM-EPD-420-4C</span>
+      <h2>Black, white, red and yellow</h2>
+      <p>4-colour panel (GDEY0420F51). Alerts in red, warnings in yellow. About 25&ndash;30&nbsp;s per refresh.</p>
+      <esp-web-install-button manifest="epd420-4c/manifest.json">
+        <button slot="activate">Install (4-colour)</button>
+        <span slot="unsupported" class="warn">Your browser can't flash boards. Open this page in Chrome or Edge on a computer.</span>
+        <span slot="not-allowed" class="warn">This page must be opened over HTTPS.</span>
+      </esp-web-install-button>
+    </section>
+    <section class="card product">
+      <span class="tag">NM-EPD-420</span>
+      <h2>Black, white and red</h2>
+      <p>3-colour panel (GDEY042Z98). Alerts in red. About 10&nbsp;s per refresh.</p>
+      <esp-web-install-button manifest="epd420-3c/manifest.json">
+        <button slot="activate">Install (3-colour)</button>
+        <span slot="unsupported" class="warn">Your browser can't flash boards. Open this page in Chrome or Edge on a computer.</span>
+        <span slot="not-allowed" class="warn">This page must be opened over HTTPS.</span>
+      </esp-web-install-button>
+    </section>
+    <section class="card product">
+      <span class="tag">NM-EPD-420-BW</span>
+      <h2>Black and white</h2>
+      <p>Black and white panel (GYE042A87). The fastest: 2&ndash;3&nbsp;s per refresh.</p>
+      <esp-web-install-button manifest="epd420-bw/manifest.json">
+        <button slot="activate">Install (black and white)</button>
+        <span slot="unsupported" class="warn">Your browser can't flash boards. Open this page in Chrome or Edge on a computer.</span>
+        <span slot="not-allowed" class="warn">This page must be opened over HTTPS.</span>
+      </esp-web-install-button>
+    </section>
+  </div>
+  <p class="muted" style="margin:-8px 0 0">Picked the wrong one? Nothing breaks: the screen just shows odd colours or stays blank. Install again with the other build.</p>
+
+  <section class="card">
+    <h3>Before you click Install</h3>
+    <ul>
+      <li>Plug the board into this computer with a USB-C <strong>data</strong> cable. Use Chrome or Edge on a desktop; Safari and Firefox can't flash boards.</li>
+      <li>After flashing you're asked for your Wi-Fi details: enter them so the dashboard joins your network.</li>
+    </ul>
+    <p class="muted">Board not detected? Hold <code>BOOT</code>, tap <code>RST</code>, release <code>BOOT</code>, then click Install. Afterwards press <code>RST</code> once to start the dashboard.</p>
+  </section>
+
+  <section class="card">
+    <h3>Then</h3>
+    <ol>
+      <li><strong>Find the settings page:</strong> hold <code>USER</code> on the board for two seconds. The screen shows its address and an 8-digit <strong>PIN</strong>, the settings page's password (user <code>admin</code>). No Wi-Fi yet? Join the hotspot it shows (<code>EPaper-&hellip;</code>, password: the PIN) and open <code>http://192.168.4.1</code>.</li>
+      <li><strong>Connect Home Assistant:</strong> its address and a long-lived access token (your profile in Home Assistant &rarr; Security &rarr; Long-lived access tokens).</li>
+      <li><strong>Choose what it shows:</strong> paste your dashboard file. Start from <a href="https://github.com/Legal-Copy7045/E-reader/blob/main/examples/dashboard.example.json">the example</a> and swap in your own entity IDs.</li>
+    </ol>
+  </section>
+
+  <p class="muted">Updates install themselves overnight (you can turn that off, or install from the settings page). <a href="https://github.com/Legal-Copy7045/E-reader/blob/main/docs/setup.md">Setup guide</a> &middot; <a href="https://github.com/Legal-Copy7045/E-reader">Source</a>.</p>
+</main>
+</body>
+</html>
