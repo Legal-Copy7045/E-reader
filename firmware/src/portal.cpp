@@ -70,6 +70,23 @@ static bool remembered() {
     return false;
 }
 
+// The one-time door code on the setup screen while USER's door is open (see dash::PinGuard); empty otherwise.
+static String door;
+
+static bool same(const String& a, const String& b) {
+    if (a.length() != b.length() || a.isEmpty()) return false;
+    uint8_t diff = 0;  // every character, so timing doesn't reveal a partial match
+    for (size_t i = 0; i < a.length(); ++i) diff |= a[i] ^ b[i];
+    return diff == 0;
+}
+
+static dash::PinGuard::Who who(uint32_t now) {
+    using Who = dash::PinGuard::Who;
+    if (remembered()) return Who::Remembered;
+    if (guard.door_open(now) && same(server.arg("door"), door)) return Who::Door;
+    return Who::Other;
+}
+
 static void remember_device() {
     const String key = random_hex(16);
     for (int i = 7; i > 0; --i) devices[i] = devices[i - 1];
@@ -121,18 +138,18 @@ static void headers() {
 // The PIN on every request, with a lockout after repeated wrong ones.
 static bool allowed() {
     const uint32_t now = millis();
-    const bool known = remembered();
-    if (!guard.may_try(known, now)) {
+    const dash::PinGuard::Who w = who(now);
+    if (!guard.may_try(w, now)) {
         headers();
         server.send(429, "text/plain", "Too many wrong PINs. Try again in a few minutes.");
         return false;
     }
     const Settings s = settings::get();
     if (server.authenticate("admin", s.pin.c_str())) {
-        if (!known) remember_device();
+        if (w != dash::PinGuard::Who::Remembered) remember_device();
         return true;
     }
-    if (server.hasHeader("Authorization")) guard.result(known, now, false);
+    if (server.hasHeader("Authorization")) guard.result(w, now, false);
     server.requestAuthentication(BASIC_AUTH, "E-Paper Dashboard (PIN on the device's setup screen)");
     return false;
 }
@@ -357,10 +374,17 @@ void begin(const Hooks& h) {
 }
 
 void loop() {
-    guard.tick(millis());
+    if (!door.isEmpty() && !guard.door_open(millis())) door = "";
     server.handleClient();
 }
 
-void open_door() { guard.open_door(millis()); }
+void open_door() {
+    static const char kChars[] = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";  // no 0/O, 1/I/L
+    door = "";
+    for (int i = 0; i < 8; ++i) door += kChars[esp_random() % (sizeof kChars - 1)];  // about 40 bits, 3 minutes
+    guard.open_door(millis());
+}
+
+String door_code() { return door; }
 
 }  // namespace portal

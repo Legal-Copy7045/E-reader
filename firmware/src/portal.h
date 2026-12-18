@@ -19,7 +19,8 @@ struct Hooks {
 
 void begin(const Hooks& hooks);
 void loop();
-void open_door();  // the setup screen is showing: a new device may sign in for 3 minutes
+void open_door();      // the setup screen is showing: a new device may sign in for 3 minutes with the door code
+String door_code();   // the code to show while the door is open ("" when closed); goes in the address as ?door=
 String escape(const String& s);
 
 }  // namespace portal

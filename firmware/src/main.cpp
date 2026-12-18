@@ -88,6 +88,9 @@ static display::SetupInfo setup_info() {
     if (net::ap_on()) i.hotspot = net::ap_ssid(), i.hotspot_pass = s.ap_pass;
     if (net::connected()) i.address = "http://" + net::ip() + "/";
     else if (net::ap_on()) i.address = "http://" + net::ap_ip() + "/ (on the hotspot)";
+    const String code = portal::door_code();
+    const String ip = net::connected() ? net::ip() : net::ap_on() ? net::ap_ip() : String();
+    if (!code.isEmpty() && !ip.isEmpty()) i.door = "http://" + ip + "/?door=" + code;
     i.pin = s.pin;
     i.ha = !cfg_ok ? "Dashboard file: " + cfg_error : ha::status();
     return i;
@@ -96,7 +99,7 @@ static display::SetupInfo setup_info() {
 static void show_setup_if_changed() {
     display::SetupInfo i = setup_info();
     // The Home Assistant line changes often while connecting; redraw for it at most every 5 minutes.
-    const String key = i.wifi + i.hotspot + i.hotspot_pass + i.address + i.pin + i.name + (cfg_ok ? "" : cfg_error);
+    const String key = i.wifi + i.hotspot + i.hotspot_pass + i.address + i.door + i.pin + i.name + (cfg_ok ? "" : cfg_error);
     const bool changed = key != setup_shown;
     const bool stale_ha = now_s() - setup_drawn_at > 300;
     if ((changed || stale_ha || force) && !display::busy()) {

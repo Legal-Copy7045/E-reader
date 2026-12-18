@@ -25,7 +25,7 @@ constexpr Palette kThreeColour{RED, WHITE, RED, WHITE, RED, true, false};
 constexpr Palette kBlackWhite{BLACK, WHITE, BLACK, WHITE, BLACK, true, false};
 
 struct SetupText {
-    std::string name, version, panel, wifi, hotspot, hotspot_pass, address, pin, ha;
+    std::string name, version, panel, wifi, hotspot, hotspot_pass, address, door, pin, ha;
 };
 
 void dashboard(Adafruit_GFX& g, U8G2_FOR_ADAFRUIT_GFX& u8, const Palette& p, const dash::View& v, dash::Page page,

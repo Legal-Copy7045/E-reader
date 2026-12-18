@@ -4,7 +4,7 @@
   where: [README.md, docs/setup.md]
   code: ["firmware/src/settings.cpp", "firmware/src/ha.cpp", "firmware/src/portal.cpp"]
 - id: CLM-002
-  claim: Every settings page request needs the 8-digit PIN shown on the device's screen; browsers that haven't signed in share 30 wrong PINs refilled at one every 10 seconds, whatever addresses they use; a browser that has signed in is remembered and never held back; holding USER gives 10 more tries for 3 minutes.
+  claim: Every settings page request needs the 8-digit PIN shown on the device's screen; browsers that haven't signed in share 30 wrong PINs refilled at one every 10 seconds, whatever addresses they use; a browser that has signed in is remembered and never held back; holding USER shows a one-time sign-in address with 10 tries of its own for 3 minutes, which nobody without the screen can use up.
   where: [README.md, docs/setup.md]
   code: ["firmware/src/portal.cpp", "firmware/src/settings.cpp"]
 - id: CLM-003

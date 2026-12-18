@@ -775,22 +775,31 @@ void PinGuard::tick(uint32_t now) {
 }
 
 void PinGuard::open_door(uint32_t now) {
-    if (!door_) door_tries_ = kDoorTries;
+    door_tries_ = kDoorTries;  // a new code each time, so only the person at the board can refill it
     door_ = true;
     door_start_ = now;
 }
 
-bool PinGuard::may_try(bool remembered, uint32_t now) {
-    if (remembered) return true;
+bool PinGuard::door_open(uint32_t now) {
     tick(now);
-    return tokens_ > 0 || (door_ && door_tries_ > 0);
+    return door_;
 }
 
-void PinGuard::result(bool remembered, uint32_t now, bool right) {
-    if (remembered || right) return;
+bool PinGuard::may_try(Who who, uint32_t now) {
+    if (who == Who::Remembered) return true;
     tick(now);
-    if (tokens_ > 0) --tokens_;
-    else if (door_ && door_tries_ > 0) --door_tries_;
+    if (who == Who::Door && door_) return door_tries_ > 0;
+    return tokens_ > 0;
+}
+
+void PinGuard::result(Who who, uint32_t now, bool right) {
+    if (who == Who::Remembered || right) return;
+    tick(now);
+    if (who == Who::Door && door_) {
+        if (door_tries_ > 0) --door_tries_;
+    } else if (tokens_ > 0) {
+        --tokens_;
+    }
 }
 
 }  // namespace dash

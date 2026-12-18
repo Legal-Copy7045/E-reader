@@ -9,7 +9,8 @@ Merging a version bump to `main` releases it.
 - Wrong PINs on the settings page: a browser that has entered the right PIN is remembered (a cookie, kept across
   restarts) and is never held back, so someone else's guessing can't keep the owner out. Everyone else shares 30
   wrong PINs refilled at one every 10 seconds, so switching network addresses buys no extra guesses. Holding USER
-  lets a new browser sign in for 3 minutes, even while someone is guessing.
+  shows a one-time sign-in address on the screen that lets a new browser in for 3 minutes, even while someone is
+  guessing.
 - The installer page names the hotspot key; a failed dashboard save keeps the old file; an old Home Assistant error
   no longer shows while signing in again.
 - The setup hotspot has its own random 12-character password (the "hotspot key" on the setup screen) instead of the

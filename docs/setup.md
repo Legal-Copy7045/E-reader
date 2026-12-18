@@ -15,12 +15,13 @@ Sign in as `admin` with the PIN.
 - Every request needs the PIN. A browser that has entered the right PIN is remembered (a cookie, kept by the board
   across restarts, up to 8 browsers) and is never held back by someone else's wrong guesses. Everyone else shares
   30 wrong PINs, refilled at one every 10 seconds, however many network addresses they use. If someone is using
-  that up, a new browser gets "Too many wrong PINs": hold **USER** on the board, and for 3 minutes the page takes
-  10 more tries.
+  that up, a new browser gets "Too many wrong PINs": hold **USER** on the board and open the **New device** address
+  on the setup screen. For 3 minutes it takes 10 tries of its own that nobody without the screen can use up.
 - Forms also carry a key that changes every time the board starts, so another web site can't submit them through
   your browser. If a form says it has expired, reload the page.
 - The page is plain HTTP on your home network: anyone who can watch that network's traffic could read the PIN.
-  Keep the board on a network you trust.
+  Keep the board on a network you trust. The page answers one browser at a time, so someone on that network can
+  also keep it busy; the screen and Home Assistant keep working.
 
 ## 3. Home Assistant
 

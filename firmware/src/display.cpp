@@ -66,7 +66,7 @@ static void draw(const Job& j) {
                 const SetupInfo& s = j.setup;
                 screens::setup(epd, u8, kPalette,
                                {s.name.c_str(), s.version.c_str(), s.panel.c_str(), s.wifi.c_str(), s.hotspot.c_str(),
-                                s.hotspot_pass.c_str(), s.address.c_str(), s.pin.c_str(), s.ha.c_str()});
+                                s.hotspot_pass.c_str(), s.address.c_str(), s.door.c_str(), s.pin.c_str(), s.ha.c_str()});
                 break;
             }
             case Kind::Message:
