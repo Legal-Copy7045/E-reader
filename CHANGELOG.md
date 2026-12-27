@@ -3,6 +3,12 @@
 All notable changes, newest first ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/)).
 Merging a version bump to `main` releases it.
 
+## [0.1.2] - 2026-12-27
+
+### Changed
+- Updates and the installer have their own address, `ereader.suspicious-goose.com`. The files are the same ones as
+  before; the old address keeps working for boards that haven't updated yet.
+
 ## [0.1.1] - 2026-12-18
 
 ### Security

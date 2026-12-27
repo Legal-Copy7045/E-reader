@@ -30,5 +30,5 @@ constexpr int PIN_TEMP_CTL = 40, PIN_CODEC_EN = 44, PIN_PA_CTRL = 41, PIN_LORA_E
 #define FW_VERSION "0.0.0-dev"
 #endif
 
-// Where released firmware is published (GitHub Pages, written only by the release path).
-#define UPDATE_BASE_URL "https://legal-copy7045.github.io/E-reader/"
+// Where released firmware is published (the project's own address in front of GitHub Pages, which only the release path writes).
+#define UPDATE_BASE_URL "https://ereader.suspicious-goose.com/"

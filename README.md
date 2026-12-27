@@ -30,7 +30,7 @@ between refreshes (configurable) and draws in the background, so Home Assistant 
 
 ## Install
 
-1. Open the **[installer](https://legal-copy7045.github.io/E-reader/)** in Chrome or Edge, plug the board in by
+1. Open the **[installer](https://ereader.suspicious-goose.com/)** in Chrome or Edge, plug the board in by
    USB-C and install the build for your screen. Enter your Wi-Fi when asked.
 2. Hold **USER** for two seconds: the screen shows the settings page's address and an 8-digit **PIN**.
 3. On the settings page (user `admin`, the PIN): your Home Assistant address and a long-lived access token, then
