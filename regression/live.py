@@ -8,7 +8,7 @@ import sys
 import urllib.error
 import urllib.request
 
-SITE = "https://legal-copy7045.github.io/E-reader/{}/manifest.json"
+SITE = "https://ereader.suspicious-goose.com/{}/manifest.json"
 PANELS = ["epd420-4c", "epd420-3c", "epd420-bw"]
 
 tags = subprocess.run(["git", "ls-remote", "--tags", "--sort=-v:refname", "origin", "refs/tags/v*"],
