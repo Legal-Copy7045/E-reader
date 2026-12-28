@@ -165,6 +165,9 @@ static bool form_ok() {
 
 static const char kStyle[] =
     "<style>body{font:15px system-ui,sans-serif;max-width:46rem;margin:1rem auto;padding:0 1rem;color:#222}"
+    ".update{position:relative;border:1px solid #ccc;border-radius:12px;margin:1.2rem 0;padding:.2rem 7rem 1rem 1rem}"
+    ".update h2{border:0;margin:.8rem 0 .2rem}.update p{margin:0}"
+    ".goose{position:absolute;right:1rem;bottom:0;width:85px;height:80px}"
     "h1{font-size:1.4rem}h2{font-size:1.1rem;margin-top:1.6rem;border-bottom:1px solid #ccc}"
     "label{display:block;margin:.6rem 0 .2rem}input[type=text],input[type=password],input[type=url],select,textarea"
     "{width:100%;box-sizing:border-box;padding:.5rem;font:inherit}textarea{height:22rem;font:13px monospace}"
@@ -192,6 +195,24 @@ static void message(const String& title, const String& text, bool error = false)
          "</p><p><a href=/>Back to settings</a></p>", error ? 400 : 200);
 }
 
+// The goose in the update box. Inline, because the page may load nothing (Content-Security-Policy).
+static const char kGoose[] =
+    "<svg class=goose aria-hidden=true viewBox='0 0 532 500'><path fill='#141414' fill-rule='evenodd' d='M353 500"
+    "l-46-51-17-25-8-16 1-3 3-1 67 24 44 9 39-1 38-9 20 4 10-4 8-10 2-17-3-12-8-13-10-9-9-6-56-18-21-12-2-5 5-13 "
+    "2-15 2-3 46-9 29-9 23-11 11-7 9-17 0-7-9-17-13-9-33-12-41-9-4-2-3-16-6-69-4-25-10-27-11-12-12-6-11-1-15 1-31"
+    " 7-15 0-48-25-21-8-22-4-22 3-16 9-12 11-8 11-41 75-32-2-28 2-20 4-21 9-13 10-7 11-3 12 2 20 7 16 11 14 14 13"
+    " 21 12 2 3-12 25-3 18 1 4 4 3 10-4 3 1-7 33 1 22 5 17 6 5 7-2 1 1 7 24 10 20 37 47 15 22 16 31z'/><path fill"
+    "='#fffdf5' fill-rule='evenodd' d='M318 485l-27-31-11-17-12-22-6-18-22-9-31-5 7-4-8-12 0-11 4-11 12-11 17-7 2"
+    "1-5 18-11 21-26 11-9 11-3 12 0 1-12-3-8 6-15 2 1 1 10 4 2 37-9 2-3-26-5-42-12-96-40-37-12-16 2-17 6-39 22-22"
+    " 18-14 14-16 25 1 3 1 0 27-19 23-11-22 24-13 23-8 25-1 20 1 9 3 1 8-21 14-21 1 2-7 23-1 18 1 18 6 21 15 29 4"
+    "1 51 19 33zM163 221l25-1 24 6 82 28 8-1 6-3 5-6 5-12 2 4 1 12-4 8-7 8-13 5-11 17-17 13-22 7-27-1-23-8-10-8-1"
+    "0-12-7-22 1-14 4-11-12-7zM356 287l10 9 10 0 10-5 6-7 6-11 2-7-2-12-6 0-21 5-1 13-2 5-5 6zM379 309l2 4 10 6 6"
+    "-12 0-6-2-1zM192 274l7 7 11 7 17 5 13 0 11-2 15-6 9-7 6-10-15-8-46-16-2 2-1 10-4 8-11 8-9 0z'/><path fill='#"
+    "ff8500' fill-rule='evenodd' d='M220 363l5 8 6 3 36 8 77 28 49 12 42 0 21-4 6-3-9-2-44-1-29-5-34-11-76-28-25-"
+    "4-2-2 9-4 14 2 21 6 65 24 54 14 54 1 14 3 18 9 5-3 3-5 0-9-3-9-5-7-7-7-19-9-33-9-32-16-27-21-33-33-9-4-10 0-"
+    "8 4-20 24-14 12-14 7-26 7-12 6-6 9zM325 318l6-2 6 4 9 12-1 5-3 0-11-4-7-9z'/><path fill='#9a9a9a' fill-rule="
+    "'evenodd' d='M162 90l-18 22 1 4 57 12 154 45 56 12 4-1-5-36-62-26-54-17-44-10-45-6z'/></svg>";
+
 static void h_root() {
     if (!allowed()) return;
     const Settings s = settings::get();
@@ -201,15 +222,21 @@ static void h_root() {
     row("Screen", escape(EPD_PANEL_NAME));
     row("Wi-Fi", net::connected() ? escape(net::ssid() + " (" + net::ip() + ")") : "not connected");
     row("Home Assistant", escape(ha::status()));
-    row("Updates", escape(updater::status()));
     if (hooks.status_html) b += hooks.status_html();
     b += "</table>";
 
     b += form_start("/action") + "<div class=row>"
          "<button name=do value=refresh>Refresh the screen</button>"
-         "<button name=do value=check>Check for updates</button>";
+         "<button name=do value=restart>Restart</button></div></form>";
+
+    // Updates, with the goose peeking over the box's edge unless the last check or install failed.
+    const String update = updater::status();
+    b += "<section class=update><h2>Updates</h2><p>" + escape(update) + "</p>" + form_start("/action") +
+         "<div class=row><button name=do value=check>Check for updates</button>";
     if (updater::available()) b += "<button name=do value=install>Install " + escape(updater::latest()) + "</button>";
-    b += "<button name=do value=restart>Restart</button></div></form>";
+    b += "</div></form>";
+    if (update.indexOf("failed") < 0) b += kGoose;
+    b += "</section>";
 
     b += "<h2>Home Assistant</h2>" + form_start("/ha");
     b += "<label for=url>Address</label><input id=url type=url name=url placeholder='http://homeassistant.local:8123' "
