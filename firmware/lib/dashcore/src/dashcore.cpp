@@ -729,6 +729,7 @@ std::string fingerprint(const View& v, Page p) {
     std::string out = urgent_fingerprint(v);
     put(out, v.title);
     put(out, v.date);
+    put(out, v.time);
     put(out, std::to_string(v.battery_pct / 10) + (v.online ? "o" : "x") + (v.update_available ? "u" : ""));
     switch (p) {
         case Page::Home:

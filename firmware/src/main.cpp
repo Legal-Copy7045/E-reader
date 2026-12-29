@@ -1,6 +1,6 @@
 // E-Paper Dashboard: a Home Assistant dashboard on the RockBase NM-EPD-420.
 //
-//   USER        next page (Home, Energy, Smoker - whichever the dashboard file has)
+//   USER        next page (Home, Energy, Smoker - whichever the dashboard file has); with one page, refresh now
 //   hold USER   the setup screen: Wi-Fi, the settings page's address and its PIN
 //   BOOT        refresh now
 #include <Arduino.h>
@@ -143,7 +143,7 @@ static void dashboard_tick() {
     const dash::Page page = page_list[page_index];
     const std::string fp = dash::fingerprint(v, page), urgent = dash::urgent_fingerprint(v);
     dash::Reason r = dash::decide_redraw(last, now_s(), fp, urgent, cfg.refresh_minutes * 60, cfg.min_gap_seconds);
-    // Even without changes, redraw every hour so the date and "updated" time never go stale.
+    // The clock in the fingerprint already redraws at refresh_minutes; this also covers a high refresh_minutes.
     if (r == dash::Reason::None && last.drawn && now_s() - last.at >= 3600) r = dash::Reason::Periodic;
     if (force) r = dash::Reason::Periodic;
     if (r == dash::Reason::None) return;
@@ -189,16 +189,26 @@ static void buttons() {
         portal::open_door();
         setup_shown = "";
         force = true;
+        Serial.println("[btn] USER long: setup screen");
     } else if (u == 1) {
         if (setup_until) {
             setup_until = 0;  // back to the dashboard
             force = true;
+            Serial.println("[btn] USER short: back to the dashboard");
         } else if (page_list.size() > 1) {
             page_index = (page_index + 1) % page_list.size();
             force = true;
+            Serial.printf("[btn] USER short: page %u of %u\n", static_cast<unsigned>(page_index + 1),
+                          static_cast<unsigned>(page_list.size()));
+        } else {
+            force = true;  // one page only: refresh now, so a short press still does something
+            Serial.println("[btn] USER short: refresh now (the dashboard has one page)");
         }
     }
-    if (k == 1) force = true;
+    if (k == 1) {
+        force = true;
+        Serial.println("[btn] BOOT: refresh now");
+    }
 }
 
 // ---- start and loop ---------------------------------------------------------------------------------------------
