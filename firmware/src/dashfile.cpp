@@ -7,7 +7,8 @@ namespace dashfile {
 static const char* kPath = "/dashboard.json";
 static constexpr size_t kMax = 16 * 1024;
 
-bool begin() { return LittleFS.begin(true); }
+// LittleFS looks for a partition named "spiffs" unless told otherwise; the partition table names it "littlefs".
+bool begin() { return LittleFS.begin(true, "/littlefs", 10, "littlefs"); }
 
 String read() {
     File f = LittleFS.open(kPath, "r");
