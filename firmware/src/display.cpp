@@ -55,6 +55,11 @@ static bool has_pending = false, drawing = false;
 static uint32_t last_ms = 0;
 
 static void draw(const Job& j) {
+    // A fresh init (reset pulse and the panel's registers) before every picture, as RockBase's own firmware does
+    // between its screens. No hibernate() after the picture: the panel went into deep sleep and did not come back
+    // on a 4-colour board (every later refresh ended in ~0.2 s with the panel never busy, and the screen kept the
+    // old picture). nextPage() already powers the panel off after the refresh, which keeps the picture.
+    epd.init(115200, true, 2, false);
     epd.setFullWindow();
     epd.firstPage();
     do {
@@ -74,7 +79,6 @@ static void draw(const Job& j) {
                 break;
         }
     } while (epd.nextPage());
-    epd.hibernate();  // panel off between refreshes (what the panel makers ask for)
 }
 
 static void task(void*) {
