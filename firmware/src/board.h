@@ -7,7 +7,8 @@ constexpr int PIN_EPD_SCK = 2, PIN_EPD_MOSI = 1, PIN_EPD_CS = 46, PIN_EPD_DC = 4
 // I2C: AHT20 (0x38) and the ES8311 codec (0x18)
 constexpr int PIN_I2C_SDA = 39, PIN_I2C_SCL = 38;
 
-// Buttons, pressed = LOW (external pull-ups). BOOT is also the boot-mode strap: read it only after start-up.
+// Buttons, pressed = LOW (external pull-ups; the firmware turns on the internal pull-ups too).
+// BOOT is also the boot-mode strap: read it only after start-up.
 constexpr int PIN_USER_BTN = 45, PIN_BOOT_BTN = 0;
 
 // Battery: GPIO3 through a 2:1 divider, measured only while ADC_EN is high.
