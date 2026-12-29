@@ -74,6 +74,17 @@ static void request_forecast() {
     last_forecast = millis();
 }
 
+// Sends subscribe_entities for the current entity list. The first event after it holds every entity that exists.
+static void subscribe() {
+    JsonDocument d;
+    subscribe_id = next_id++;
+    d["id"] = subscribe_id;
+    d["type"] = "subscribe_entities";
+    JsonArray a = d["entity_ids"].to<JsonArray>();
+    for (const auto& id : ids) a.add(id);
+    send(d);
+}
+
 static void on_text(const uint8_t* data, size_t len) {
     JsonDocument doc;
     if (deserializeJson(doc, data, len)) return;
@@ -91,15 +102,9 @@ static void on_text(const uint8_t* data, size_t len) {
         ws.disconnect();
     } else if (!strcmp(type, "auth_ok")) {
         last_error = "";  // an error from before a reconnect doesn't describe this sign-in
-        JsonDocument d;
-        subscribe_id = next_id++;
-        d["id"] = subscribe_id;
-        d["type"] = "subscribe_entities";
-        JsonArray a = d["entity_ids"].to<JsonArray>();
-        for (const auto& id : ids) a.add(id);
         // Not cleared on a reconnect: the store keeps each entity's state from before the drop, so a change
-        // missed while offline (an appliance that finished) still shows. configure() clears it.
-        send(d);
+        // missed while offline (an appliance that finished) still shows. A changed login clears it.
+        subscribe();
     } else if (!strcmp(type, "event") && doc["id"] == subscribe_id) {
         // The first event after (re)subscribing holds every entity that exists: drop the ones it doesn't.
         states.apply_event(doc["event"], st != St::Ready);
@@ -156,13 +161,32 @@ static void start() {
     st = St::Connecting;
 }
 
-void configure(const String& url, const String& tok, const std::vector<std::string>& entities,
+bool configure(const String& url, const String& tok, const std::vector<std::string>& entities,
                const std::string& weather_entity) {
     // A refused token isn't tried again until a different address or token is saved.
     if (st == St::Refused && url == base_url && tok == token) {
         ids = entities;
         weather = weather_entity;
-        return;
+        return false;
+    }
+    // Same address and token as the running connection: keep the connection and the state it holds, so saving
+    // settings or the dashboard file does not blank the screen. A new entity list only subscribes again.
+    if (url == base_url && tok == token && !url.isEmpty() && !tok.isEmpty() && st != St::Off && st != St::BadUrl) {
+        const bool changed = ids != entities || weather != weather_entity;
+        ids = entities;
+        weather = weather_entity;
+        if (entities.empty()) return false;  // no dashboard yet; the setup screen shows instead
+        if (st == St::NoEntities) {
+            st = St::Waiting;  // the first valid dashboard file: connect now
+            resolve_at = 0;
+            return false;
+        }
+        if (changed && (st == St::Ready || st == St::Auth)) {
+            st = St::Auth;  // the first event after this subscribe is a snapshot
+            subscribe();
+            return false;
+        }
+        return st == St::Ready && !changed;
     }
     if (started) ws.disconnect();
     started = false;
@@ -174,19 +198,20 @@ void configure(const String& url, const String& tok, const std::vector<std::stri
     last_error = "";
     if (url.isEmpty() || tok.isEmpty()) {
         st = St::Off;
-        return;
+        return false;
     }
     if (!parse_url(url, tls, host, port)) {
         st = St::BadUrl;
-        return;
+        return false;
     }
     // An empty entity_ids list would ask Home Assistant for every entity in the home.
     if (entities.empty()) {
         st = St::NoEntities;
-        return;
+        return false;
     }
     st = St::Waiting;
     resolve_at = 0;
+    return false;
 }
 
 void loop() {

@@ -11,8 +11,11 @@
 #include "dashcore.h"
 
 namespace ha {
-// (Re)starts the connection. An empty url or token stops it.
-void configure(const String& url, const String& token, const std::vector<std::string>& entities,
+// (Re)starts the connection. An empty url or token stops it. A new call with the same url and token keeps the
+// connection and the state it holds; a changed entity list only subscribes again. Returns true when the connection
+// was kept as it was (same url, token and entities, already signed in): the screen can redraw with the old state.
+// Returns false when the connection starts again or the entities were subscribed again (fresh state arrives soon).
+bool configure(const String& url, const String& token, const std::vector<std::string>& entities,
                const std::string& weather_entity);
 void loop();
 bool connected();           // signed in and subscribed
