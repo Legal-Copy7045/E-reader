@@ -3,6 +3,15 @@
 All notable changes, newest first ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/)).
 Merging a version bump to `main` releases it.
 
+## [0.1.4] - 2026-12-29
+
+### Fixed
+- Saving settings or the dashboard file blanked the screen with "--" until the next refresh: it reconnected and
+  cleared Home Assistant's state even when the address and token did not change, then drew an empty dashboard. It
+  now keeps the connection and its state, and waits for Home Assistant before the first picture instead of drawing
+  it empty.
+- The buttons now use the chip's internal pull-ups as well, so a short press of USER is seen reliably.
+
 ## [0.1.3] - 2026-12-29
 
 ### Fixed

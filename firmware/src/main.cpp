@@ -31,6 +31,7 @@ static uint32_t setup_until = 0;      // showing the setup screen until then (0 
 static String setup_shown;            // what the setup screen showed, to redraw it when it changes
 static uint32_t setup_drawn_at = 0;
 static uint32_t boot_ms = 0, last_publish = 0, last_eval = 0;
+static uint32_t wait_since = 0;       // since when the first picture has waited for Home Assistant
 
 static uint32_t now_s() { return millis() / 1000; }
 
@@ -47,8 +48,17 @@ static void load_dashboard() {
 static void apply_settings() {
     const Settings s = settings::get();
     configTzTime(s.tz.c_str(), "pool.ntp.org", "time.google.com");
-    ha::configure(s.ha_url, s.ha_token, cfg_ok ? cfg.entity_ids() : std::vector<std::string>{}, cfg.weather);
-    force = true;
+    const bool kept = ha::configure(s.ha_url, s.ha_token, cfg_ok ? cfg.entity_ids() : std::vector<std::string>{},
+                                    cfg.weather);
+    if (kept) {
+        force = true;  // same connection: redraw with the state already there
+    } else {
+        // A new login or entity list starts with fresh state: wait for Home Assistant before the next picture,
+        // so it is not drawn empty.
+        last = dash::RedrawState();
+        force = false;
+        wait_since = millis();
+    }
 }
 
 static void on_dashboard_changed() {
@@ -125,8 +135,9 @@ static dash::Local local_info() {
 }
 
 static void dashboard_tick() {
-    // Before the first picture, give Home Assistant a minute and a half to answer, so it isn't drawn empty.
-    if (!last.drawn && !ha::connected() && millis() - boot_ms < 90000 && !force) return;
+    // Before the first picture (after start-up, a new login or a new dashboard file), wait for Home Assistant so
+    // it is not drawn empty. After 90 s without it, draw anyway and show "offline".
+    if (!last.drawn && !ha::connected() && millis() - wait_since < 90000) return;
     if (display::busy()) return;
     const dash::View v = dash::build_view(cfg, ha::store(), local_info());
     const dash::Page page = page_list[page_index];
@@ -181,10 +192,11 @@ static void buttons() {
     } else if (u == 1) {
         if (setup_until) {
             setup_until = 0;  // back to the dashboard
+            force = true;
         } else if (page_list.size() > 1) {
             page_index = (page_index + 1) % page_list.size();
+            force = true;
         }
-        force = true;
     }
     if (k == 1) force = true;
 }
@@ -194,13 +206,14 @@ static void buttons() {
 void setup() {
     Serial.begin(115200);
     boot_ms = millis();
+    wait_since = boot_ms;
     // Audio and LoRa off: the dashboard doesn't use them.
     for (int p : {PIN_CODEC_EN, PIN_PA_CTRL, PIN_LORA_EN}) {
         pinMode(p, OUTPUT);
         digitalWrite(p, LOW);
     }
-    pinMode(PIN_USER_BTN, INPUT);
-    pinMode(PIN_BOOT_BTN, INPUT);
+    pinMode(PIN_USER_BTN, INPUT_PULLUP);
+    pinMode(PIN_BOOT_BTN, INPUT_PULLUP);
     Serial.printf("\n[main] E-Paper Dashboard %s, %s screen\n", FW_VERSION, EPD_PANEL_NAME);
 
     settings::begin();
