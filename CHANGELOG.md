@@ -3,6 +3,12 @@
 All notable changes, newest first ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/)).
 Merging a version bump to `main` releases it.
 
+## [0.1.3] - 2026-12-29
+
+### Fixed
+- Saving the dashboard file failed with "Couldn't write the file" because the file system looked for a partition
+  labelled `spiffs`, while the partition table names it `littlefs`. It now mounts the right partition.
+
 ## [0.1.2] - 2026-12-27
 
 ### Changed
