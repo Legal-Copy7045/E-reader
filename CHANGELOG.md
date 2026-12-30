@@ -3,6 +3,18 @@
 All notable changes, newest first ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/)).
 Merging a version bump to `main` releases it.
 
+## [0.1.5] - 2026-12-29
+
+### Fixed
+- The clock in the header stayed at the time of the last change for up to an hour, so the screen looked stuck. The
+  clock is now part of what decides a redraw, so it updates every `refresh_minutes` (default 5 minutes), or every hour
+  at most when `refresh_minutes` is higher.
+- A short press of USER did nothing when the dashboard file had only one page. It now refreshes the screen in that
+  case (with more pages, it still shows the next page). The board also writes a button press to the serial log.
+- The screen could keep the first picture after a restart: each picture put the panel into deep sleep and the next
+  picture did not wake it, so every later refresh finished in about 0.2 s without the panel becoming busy. The panel
+  is now reset and started again before every picture and is not put into deep sleep between pictures.
+
 ## [0.1.4] - 2026-12-29
 
 ### Fixed

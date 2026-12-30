@@ -318,11 +318,12 @@ void test_missing_entities_show_dashes() {
 void test_fingerprints() {
     Config c = load();
     StateStore st = sample_state();
-    View a = build_view(c, st, local_now());
     Local l = local_now();
-    l.now += 60;  // only the clock moved
+    View a = build_view(c, st, l);
+    l.now += 60;  // only the clock moved, to the next minute
     View b = build_view(c, st, l);
-    TEST_ASSERT_EQUAL_STRING(fingerprint(a, Page::Home).c_str(), fingerprint(b, Page::Home).c_str());
+    TEST_ASSERT_TRUE(fingerprint(a, Page::Home) != fingerprint(b, Page::Home));
+    TEST_ASSERT_EQUAL_STRING(urgent_fingerprint(a).c_str(), urgent_fingerprint(b).c_str());  // the clock is not urgent
     // A moving finish estimate changes the page but is not urgent.
     apply(st, R"({"c": {"sensor.washer_finish": {"+": {"s": "2026-12-11T15:25:00+00:00"}}}})");
     View c2 = build_view(c, st, local_now());

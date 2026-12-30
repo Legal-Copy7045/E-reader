@@ -197,7 +197,8 @@ enum class Page : uint8_t { Home = 0, Energy = 1, Smoker = 2 };
 View build_view(const Config& cfg, const StateStore& st, const Local& local);
 std::vector<Page> pages(const Config& cfg);
 
-// What a page would show, ignoring the clock: a change means the screen is out of date.
+// What a page would show: a change means the screen is out of date. The header's clock is included, so its minute
+// change is an ordinary change (the refresh_minutes setting sets how stale it may get).
 std::string fingerprint(const View& v, Page p);
 // What must reach the screen soon: active alerts, appliance status and car notices.
 std::string urgent_fingerprint(const View& v);
