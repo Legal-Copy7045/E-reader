@@ -15,6 +15,7 @@ struct Hooks {
     void (*dashboard_changed)();  // a new dashboard file was saved
     void (*refresh)();            // redraw now
     String (*status_html)();      // extra status rows (already escaped)
+    uint32_t (*refresh_minutes)();  // the refresh period in use, in minutes
 };
 
 void begin(const Hooks& hooks);
