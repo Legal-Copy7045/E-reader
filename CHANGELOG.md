@@ -7,8 +7,8 @@ Merging a version bump to `main` releases it.
 
 ### Fixed
 - The clock in the header stayed at the time of the last change for up to an hour, so the screen looked stuck. The
-  clock is now part of what decides a redraw, so it updates every `refresh_minutes` (default 5 minutes), or every hour
-  at most when `refresh_minutes` is higher.
+  clock is now part of what decides a redraw, so it updates every `refresh_minutes` (default 30 minutes), or every
+  hour at most when `refresh_minutes` is higher. The header now says "Last refreshed: " before the date and time.
 - A short press of USER did nothing when the dashboard file had only one page. It now refreshes the screen in that
   case (with more pages, it still shows the next page). The board also writes a button press to the serial log.
 - The screen could keep the first picture after a restart: each picture put the panel into deep sleep and the next

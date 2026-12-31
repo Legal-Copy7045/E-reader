@@ -124,7 +124,7 @@ void test_config_rejects_bad_input() {
 void test_config_defaults() {
     Config c = load("{}");
     TEST_ASSERT_EQUAL_STRING("Home", c.title.c_str());
-    TEST_ASSERT_EQUAL(5, c.refresh_minutes);
+    TEST_ASSERT_EQUAL(30, c.refresh_minutes);
     TEST_ASSERT_EQUAL(0, c.entity_ids().size());
     TEST_ASSERT_EQUAL(1, pages(c).size());
 }

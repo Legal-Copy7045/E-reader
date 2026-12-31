@@ -70,7 +70,7 @@ struct Config {
     bool has_smoker = false;
     Smoker smoker;
     double co2_warning = 1000, co2_alert = 1500;
-    uint32_t refresh_minutes = 5;
+    uint32_t refresh_minutes = 30;
     uint32_t min_gap_seconds = 45;
     uint32_t finished_hold_minutes = 60;
 
