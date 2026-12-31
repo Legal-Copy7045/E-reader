@@ -153,7 +153,7 @@ static void header(const dash::View& v, const std::string& title) {
         right -= text_w("update", u8g2_font_helvR08_tf) + 8;
     }
     if (!v.date.empty()) {
-        std::string when = "Last refreshed: " + v.date;
+        std::string when = "Refreshed: " + v.date;
         if (!v.time.empty()) when += "  " + v.time;
         text_right(right, 18, fit(when, u8g2_font_helvR10_tf, right - 160), u8g2_font_helvR10_tf);
     }
