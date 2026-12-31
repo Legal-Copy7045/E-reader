@@ -3,6 +3,13 @@
 All notable changes, newest first ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/)).
 Merging a version bump to `main` releases it.
 
+## [0.1.8] - 2026-12-31
+
+### Changed
+- The refresh period can now be set on the device's settings page (**Refresh every**, 1 to 240 minutes), without a
+  rebuild or a dashboard file edit. It is stored on the device with the other settings and overrides
+  `refresh_minutes` in the dashboard file.
+
 ## [0.1.7] - 2026-12-31
 
 ### Changed

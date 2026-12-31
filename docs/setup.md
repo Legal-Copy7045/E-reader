@@ -59,7 +59,7 @@ JSON, pasted into the **Dashboard** box. It is checked before it is saved, and t
 | `energy` | Up to 8: `label`, `entity`, `decimals` |
 | `alerts` | Up to 16 conditions for the alert bar |
 | `smoker` | `name`, `pit`, `pit_target`, `probes` (up to 6: `label`, `temp`, `target`) |
-| `refresh_minutes` | How often an ordinary change may redraw the screen (default 30); the "Refreshed" date and time in the header updates at this rate too |
+| `refresh_minutes` | How often an ordinary change may redraw the screen (default 30); the "Refreshed" date and time in the header updates at this rate too. The **Refresh every** box on the settings page overrides this once saved |
 | `min_gap_seconds` | The shortest gap between any two refreshes (default 45) |
 
 A **condition** (`alerts`, car `notices`) is `label` and `entity`, plus any of: `when` (states that make it true,
