@@ -8,7 +8,7 @@ Merging a version bump to `main` releases it.
 ### Changed
 - The default refresh is now every 30 minutes (was 5 minutes). A dashboard file with its own `refresh_minutes`
   setting keeps that value.
-- The header now says "Last refreshed: " before the date and time. When the "update" or "offline" mark is also in
+- The header now says "Refreshed: " before the date and time. When the "update" or "offline" mark is also in
   the header, the text is cut with "..." to fit.
 
 ## [0.1.5] - 2026-12-29
