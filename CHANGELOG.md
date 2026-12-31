@@ -3,6 +3,11 @@
 All notable changes, newest first ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/)).
 Merging a version bump to `main` releases it.
 
+## [0.1.7] - 2026-12-31
+
+### Changed
+- The header now says "Refreshed: " before the date and time, so the time is not cut off at the right edge.
+
 ## [0.1.6] - 2026-12-31
 
 ### Changed
