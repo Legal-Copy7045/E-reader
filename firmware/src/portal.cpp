@@ -166,7 +166,7 @@ static bool form_ok() {
 static const char kStyle[] =
     "<style>body{font:15px system-ui,sans-serif;max-width:46rem;margin:1rem auto;padding:0 1rem;color:#222}"
     "h1{font-size:1.4rem}h2{font-size:1.1rem;margin-top:1.6rem;border-bottom:1px solid #ccc}"
-    "label{display:block;margin:.6rem 0 .2rem}input[type=text],input[type=password],input[type=url],select,textarea"
+    "label{display:block;margin:.6rem 0 .2rem}input[type=text],input[type=number],input[type=password],input[type=url],select,textarea"
     "{width:100%;box-sizing:border-box;padding:.5rem;font:inherit}textarea{height:22rem;font:13px monospace}"
     "button{margin-top:.8rem;padding:.6rem 1rem;font:inherit;min-height:44px}table{border-collapse:collapse}"
     "td{padding:.2rem .8rem .2rem 0;vertical-align:top}.note{color:#555;font-size:.9rem}.err{color:#b00}"
@@ -231,6 +231,10 @@ static void h_root() {
 
     b += "<h2>Device</h2>" + form_start("/device");
     b += "<label for=name>Name</label><input id=name type=text name=name maxlength=32 value='" + escape(s.name) + "'>";
+    b += "<label for=refresh>Refresh every (minutes)</label><input id=refresh type=number name=refresh min=1 max=240 "
+         "value='" + String(hooks.refresh_minutes ? hooks.refresh_minutes() : 30) + "'>";
+    b += "<p class=note>How often the screen redraws (1 to 240 minutes). The \"Refreshed\" time in the header "
+         "updates at this rate. This overrides refresh_minutes in the dashboard file.</p>";
     b += "<label for=tz>Time zone</label><select id=tz name=tz>";
     bool known = false;
     for (const Zone& z : kZones) {
@@ -314,10 +318,13 @@ static void h_device() {
         if (c < 0x20 || c > 0x7e) return message("Not saved", "That time zone isn't valid.", true);
     const long hour = server.arg("hour").toInt();
     if (hour < 0 || hour > 23) return message("Not saved", "Pick an hour from 0 to 23.", true);
+    const long refresh = server.arg("refresh").toInt();
+    if (refresh < 1 || refresh > 240) return message("Not saved", "Choose a refresh period from 1 to 240 minutes.", true);
     s.name = name;
     s.tz = tz;
     s.auto_update = server.arg("auto") == "1";
     s.update_hour = static_cast<uint8_t>(hour);
+    s.refresh_minutes = static_cast<uint16_t>(refresh);
     settings::save(s);
     if (hooks.settings_changed) hooks.settings_changed();
     message("Saved", "Device settings saved.");

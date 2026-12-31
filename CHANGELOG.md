@@ -7,6 +7,9 @@ Merging a version bump to `main` releases it.
 
 ### Changed
 - The header now says "Refreshed: " before the date and time, so the time is not cut off at the right edge.
+- The refresh period can now be set on the device's settings page (**Refresh every**, 1 to 240 minutes), without a
+  rebuild or a dashboard file edit. It is stored on the device with the other settings and overrides
+  `refresh_minutes` in the dashboard file.
 
 ## [0.1.6] - 2026-12-31
 

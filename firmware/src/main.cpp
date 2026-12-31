@@ -45,6 +45,12 @@ static void load_dashboard() {
     if (page_index >= page_list.size()) page_index = 0;
 }
 
+// The settings page's "Refresh every" value; until it is saved, the dashboard file's refresh_minutes (or 30).
+static uint32_t effective_refresh_minutes() {
+    const Settings s = settings::get();
+    return s.refresh_minutes ? s.refresh_minutes : cfg.refresh_minutes;
+}
+
 static void apply_settings() {
     const Settings s = settings::get();
     configTzTime(s.tz.c_str(), "pool.ntp.org", "time.google.com");
@@ -142,7 +148,7 @@ static void dashboard_tick() {
     const dash::View v = dash::build_view(cfg, ha::store(), local_info());
     const dash::Page page = page_list[page_index];
     const std::string fp = dash::fingerprint(v, page), urgent = dash::urgent_fingerprint(v);
-    dash::Reason r = dash::decide_redraw(last, now_s(), fp, urgent, cfg.refresh_minutes * 60, cfg.min_gap_seconds);
+    dash::Reason r = dash::decide_redraw(last, now_s(), fp, urgent, effective_refresh_minutes() * 60, cfg.min_gap_seconds);
     // The clock in the fingerprint already redraws at refresh_minutes; this also covers a high refresh_minutes.
     if (r == dash::Reason::None && last.drawn && now_s() - last.at >= 3600) r = dash::Reason::Periodic;
     if (force) r = dash::Reason::Periodic;
@@ -233,7 +239,7 @@ void setup() {
     display::begin();
     net::begin(settings::hostname(), settings::get().ap_pass);
     improv::begin();
-    portal::begin({apply_settings, on_dashboard_changed, on_refresh, status_rows});
+    portal::begin({apply_settings, on_dashboard_changed, on_refresh, status_rows, effective_refresh_minutes});
     apply_settings();
     force = false;
 }

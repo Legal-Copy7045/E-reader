@@ -44,6 +44,7 @@ void begin() {
     g.push_sensors = p.getBool("push", true);
     g.auto_update = p.getBool("auto_upd", true);
     g.update_hour = p.getUChar("upd_hour", 3);
+    g.refresh_minutes = p.getUShort("refresh_min", 0);
     g.pin = p.getString("pin", "");
     if (g.pin.length() != 8) {
         g.pin = new_pin();
@@ -76,6 +77,7 @@ void save(const Settings& s) {
     p.putBool("push", s.push_sensors);
     p.putBool("auto_upd", s.auto_update);
     p.putUChar("upd_hour", s.update_hour);
+    p.putUShort("refresh_min", s.refresh_minutes);
     p.putString("pin", s.pin);
     p.end();
     xSemaphoreGive(mtx);
