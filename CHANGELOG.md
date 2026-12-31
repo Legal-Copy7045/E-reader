@@ -3,6 +3,14 @@
 All notable changes, newest first ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/)).
 Merging a version bump to `main` releases it.
 
+## [0.1.6] - 2026-12-31
+
+### Changed
+- The default refresh is now every 30 minutes (was 5 minutes). A dashboard file with its own `refresh_minutes`
+  setting keeps that value.
+- The header now says "Last refreshed: " before the date and time. When the "update" or "offline" mark is also in
+  the header, the text is cut with "..." to fit.
+
 ## [0.1.5] - 2026-12-29
 
 ### Fixed
